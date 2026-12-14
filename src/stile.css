@@ -531,6 +531,113 @@ dialog::backdrop {
   background: rgb(0 0 0 / 55%);
 }
 
+/* Oggi, diario e moduli */
+
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem 0.75rem;
+}
+
+.azioni > * {
+  margin: 0;
+}
+
+/* I due pulsanti della scheda stanno affiancati anche a 375 px. */
+.scheda-pianta > .azioni > * {
+  flex: 1;
+  padding-inline: 0.5rem;
+  white-space: nowrap;
+}
+
+.lavori {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lavori > li {
+  padding: 0 0.9rem;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+}
+
+.lavoro-testo,
+.voce {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  min-height: 44px;
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.lavoro-testo {
+  padding: 0.7rem 0;
+}
+
+.lavori .azioni {
+  margin-top: 0;
+}
+
+.riga-foto {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.riga-foto .icona {
+  color: var(--verde);
+}
+
+.strisce {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.strisce img {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.allegati {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.allegati img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.allegati select {
+  margin-bottom: 0.25rem;
+}
+
+.allegati button {
+  width: 100%;
+}
+
+/* La testata resta in alto: la sezione portata in vista non deve finirci sotto. */
+[data-mostra] {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 56px);
+}
+
 /* Linea del tempo */
 
 .miniature {

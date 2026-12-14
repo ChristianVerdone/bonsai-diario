@@ -5,20 +5,23 @@ import {
   salvaPianta,
   type Database,
 } from '../db/database';
-import type { Attivita, Priorita } from '../db/tipi';
+import type { Attivita, Foto, Intervento } from '../db/tipi';
+import { daFare } from '../diario/agenda';
+import { CAMPI_MISURA, conVariazioni, type CampoMisura } from '../diario/misure';
+import { dataLocale } from '../foto/linea';
 import { chiedi } from '../ui/conferma';
 import { formattaData, formattaFinestra } from '../ui/date';
 import { el } from '../ui/dom';
-import { riquadroFoto } from '../ui/foto';
+import { riquadroFoto, urlTemporaneo } from '../ui/foto';
 import { icona, type Icona } from '../ui/icone';
 import { testata } from '../ui/testata';
+import { etichetteAttivita, TIPI_INTERVENTO } from '../ui/voci';
 
-const PRIORITA: Record<Priorita, string> = {
-  1: 'salute',
-  2: 'stagionale',
-  3: 'struttura',
-  4: 'rifinitura',
-};
+export type Sezione = 'attivita' | 'diario' | 'misure';
+
+// Dopo un salvataggio la scheda si apre sulla sezione appena cambiata, una volta sola.
+let daMostrare: Sezione | undefined;
+export const apriSezione = (sezione: Sezione) => (daMostrare = sezione);
 
 function sezione(titolo: string, aperta: boolean, ...contenuto: Node[]): HTMLElement {
   return el(
@@ -45,22 +48,52 @@ function elencoVoci(voci: [string, string | undefined][]): HTMLElement {
 const testo = (t: string | undefined, vuoto: string) =>
   el('p', { className: t ? 'righe' : 'tenue', textContent: t || vuoto });
 
+const storico = (voci: HTMLElement[]) => el('ul', { className: 'storico' }, ...voci);
+
+const voce = (href: string, ...contenuto: Node[]) =>
+  el('li', {}, el('a', { href, className: 'voce' }, ...contenuto));
+
+const numero = new Intl.NumberFormat('it-IT');
+const differenza = new Intl.NumberFormat('it-IT', { signDisplay: 'exceptZero' });
+
 function voceAttivita(a: Attivita): HTMLElement {
-  return el(
-    'li',
-    {},
+  return voce(
+    `#/attivita/${a.id}`,
     el('strong', { textContent: a.titolo }),
     el('span', {
       className: 'tenue',
-      textContent: `${formattaFinestra(a.finestraInizio, a.finestraFine)} · ${PRIORITA[a.priorita]}`,
+      textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
     }),
-    ...(a.condizione ? [el('span', { textContent: a.condizione })] : []),
-    ...(a.dettagli
+    etichetteAttivita(a, dataLocale()),
+  );
+}
+
+function voceDiario(
+  i: Intervento,
+  foto: Map<string, Foto>,
+  segnale: AbortSignal,
+): HTMLElement {
+  const allegate = i.fotoIds.flatMap((id) => foto.get(id) ?? []);
+  return voce(
+    `#/interventi/${i.id}`,
+    el('strong', { textContent: i.descrizione }),
+    el('span', {
+      className: 'tenue',
+      textContent: `${formattaData(i.data)} · ${TIPI_INTERVENTO[i.tipo] ?? i.tipo}`,
+    }),
+    ...(i.note ? [el('span', { className: 'righe', textContent: i.note })] : []),
+    ...(allegate.length
       ? [
-          sezione(
-            'Dettagli',
-            false,
-            el('p', { className: 'righe', textContent: a.dettagli }),
+          el(
+            'span',
+            { className: 'strisce' },
+            ...allegate.map((f) =>
+              el('img', {
+                src: urlTemporaneo(f.miniatura, segnale),
+                alt: `Foto del ${formattaData(f.data)}`,
+                loading: 'lazy',
+              }),
+            ),
           ),
         ]
       : []),
@@ -86,6 +119,8 @@ export async function schedaPianta(
     leggiStorico(db, id),
     leggiFoto(db, id),
   ]);
+  const mostra = daMostrare;
+  daMostrare = undefined;
 
   const archivia = async (archiviata: boolean) => {
     await salvaPianta(db, { ...pianta, archiviata }, id);
@@ -116,8 +151,42 @@ export async function schedaPianta(
       etichetta,
     );
 
+  /** Una delle sezioni che cambiano: segnata se va portata in vista. */
+  const mobile = (nome: Sezione, titolo: string, ...contenuto: Node[]) => {
+    const nodo = sezione(titolo, mostra === nome, ...contenuto);
+    if (mostra === nome) nodo.dataset['mostra'] = '';
+    return nodo;
+  };
+
+  const perId = new Map(foto.map((f) => [f.id, f]));
+  const aperte = attivita.filter(daFare);
+  const concluse = attivita.filter((a) => !daFare(a)).reverse();
   const cura = Object.entries(pianta.cura ?? {});
   const sottotitolo = [pianta.specie, pianta.stile].filter(Boolean).join(' · ');
+
+  const vociMisura = conVariazioni(misure).map(({ misura, variazioni }) =>
+    voce(
+      `#/misure/${misura.id}`,
+      el('strong', { textContent: formattaData(misura.data) }),
+      ...(Object.keys(CAMPI_MISURA) as CampoMisura[]).flatMap((campo) => {
+        const valore = misura[campo];
+        if (valore === undefined) return [];
+        const { nome, unita } = CAMPI_MISURA[campo];
+        const delta = variazioni[campo];
+        const variazione =
+          delta === undefined ? '' : ` (${differenza.format(delta)} ${unita})`;
+        return el('span', {
+          textContent: `${nome}: ${numero.format(valore)} ${unita}${variazione}`,
+        });
+      }),
+      ...(misura.salute
+        ? [el('span', { textContent: `Salute: ${misura.salute} su 5` })]
+        : []),
+      ...(misura.note
+        ? [el('span', { className: 'righe', textContent: misura.note })]
+        : []),
+    ),
+  );
 
   return el(
     'section',
@@ -137,9 +206,15 @@ export async function schedaPianta(
     ...(pianta.archiviata
       ? [el('p', { className: 'avviso', textContent: 'Archiviata' })]
       : []),
+    el(
+      'div',
+      { className: 'azioni' },
+      azione('intervento', 'piu', 'Nuovo intervento', 'secondario'),
+      azione('misura', 'piu', 'Nuova misura', 'secondario'),
+    ),
     sezione(
       'Dati',
-      true,
+      !mostra,
       elencoVoci([
         ['Specie', pianta.specie],
         ['Stile', pianta.stile],
@@ -157,39 +232,38 @@ export async function schedaPianta(
       false,
       cura.length ? elencoVoci(cura) : testo(undefined, 'Nessuna indicazione.'),
     ),
-    sezione(
-      `Attività (${attivita.length})`,
-      false,
-      attivita.length
-        ? el('ul', { className: 'storico' }, ...attivita.map(voceAttivita))
-        : testo(undefined, 'Nessuna attività.'),
-    ),
-    sezione(
-      `Diario (${interventi.length})`,
-      false,
-      interventi.length
-        ? el(
-            'ul',
-            { className: 'storico' },
-            ...interventi.map((i) =>
-              el(
-                'li',
-                {},
-                el('strong', { textContent: i.descrizione }),
-                el('span', { className: 'tenue', textContent: formattaData(i.data) }),
-                ...(i.note ? [el('span', { textContent: i.note })] : []),
-              ),
+    mobile(
+      'attivita',
+      `Attività (${aperte.length})`,
+      aperte.length
+        ? storico(aperte.map(voceAttivita))
+        : testo(undefined, 'Nessuna attività da fare.'),
+      ...(concluse.length
+        ? [
+            sezione(
+              `Concluse (${concluse.length})`,
+              false,
+              storico(concluse.map(voceAttivita)),
             ),
-          )
+          ]
+        : []),
+      el('a', {
+        href: `#/piante/${id}/attivita`,
+        className: 'link',
+        textContent: 'Aggiungi un’attività',
+      }),
+    ),
+    mobile(
+      'diario',
+      `Diario (${interventi.length})`,
+      interventi.length
+        ? storico(interventi.map((i) => voceDiario(i, perId, segnale)))
         : testo(undefined, 'Ancora nessuna voce.'),
     ),
-    sezione(
+    mobile(
+      'misure',
       `Misure (${misure.length})`,
-      false,
-      testo(
-        undefined,
-        misure.length ? 'Visibili dalla prossima fase.' : 'Nessuna misura.',
-      ),
+      vociMisura.length ? storico(vociMisura) : testo(undefined, 'Nessuna misura.'),
     ),
     sezione('Note', false, testo(pianta.note, 'Nessuna nota.')),
     el('p', {}),

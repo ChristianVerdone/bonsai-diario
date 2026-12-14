@@ -1,10 +1,18 @@
 import './stile.css';
 import { apriDatabase } from './db/database';
+import { dettaglioAttivita, modificaAttivita, nuovaAttivita } from './schermate/attivita';
 import { confronto } from './schermate/confronto';
 import { fotocamera } from './schermate/fotocamera';
 import { importa } from './schermate/importa';
+import {
+  completaAttivita,
+  modificaIntervento,
+  nuovoIntervento,
+} from './schermate/intervento';
 import { lineaDelTempo } from './schermate/linea';
+import { modificaMisura, nuovaMisura } from './schermate/misura';
 import { moduloPianta } from './schermate/modifica';
+import { oggi } from './schermate/oggi';
 import { schedaPianta } from './schermate/pianta';
 import { elencoPiante } from './schermate/piante';
 import { prove } from './schermate/prove';
@@ -27,14 +35,23 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('.barra a')) {
   link.prepend(icona(ICONE[sezioneDi(leggiRotta(link.hash))]!));
 }
 
+// Dal dettaglio di un'attività "indietro" riporta a Oggi o alla pianta, da dove si veniva.
+let daOggi = true;
+
 async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
-  const ridisegna = () => void mostra();
+  const ridisegna = () => {
+    // Stessa schermata con dati nuovi: si resta dove si era arrivati a scorrere.
+    const altezza = scrollY;
+    void mostra().then(() => scrollTo(0, altezza));
+  };
   switch (rotta.nome) {
     case 'prove':
       return prove();
     case 'oggi':
+      daOggi = true;
+      return oggi(await database, ridisegna);
     case 'esporta':
-      return segnaposto(rotta.nome);
+      return segnaposto();
     case 'piante':
       return elencoPiante(await database, segnale);
     case 'importa':
@@ -42,6 +59,7 @@ async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
     case 'pianta-nuova':
       return moduloPianta(await database);
     case 'pianta':
+      daOggi = false;
       return schedaPianta(await database, rotta.id, ridisegna, segnale);
     case 'pianta-modifica':
       return moduloPianta(await database, rotta.id);
@@ -51,6 +69,22 @@ async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
       return fotocamera(await database, rotta.id, segnale);
     case 'pianta-confronto':
       return confronto(await database, rotta.id, segnale);
+    case 'pianta-intervento':
+      return nuovoIntervento(await database, rotta.id, segnale);
+    case 'pianta-misura':
+      return nuovaMisura(await database, rotta.id);
+    case 'pianta-attivita':
+      return nuovaAttivita(await database, rotta.id);
+    case 'intervento':
+      return modificaIntervento(await database, rotta.id, segnale);
+    case 'misura':
+      return modificaMisura(await database, rotta.id);
+    case 'attivita':
+      return dettaglioAttivita(await database, rotta.id, daOggi, ridisegna);
+    case 'attivita-modifica':
+      return modificaAttivita(await database, rotta.id);
+    case 'attivita-fatta':
+      return completaAttivita(await database, rotta.id, segnale);
   }
 }
 
@@ -80,7 +114,12 @@ async function mostra(): Promise<void> {
   if (signal.aborted) return;
   schermata.replaceChildren(nodo);
   scrollTo(0, 0);
+  nodo.querySelector('[data-mostra]')?.scrollIntoView();
 }
 
 addEventListener('hashchange', () => void mostra());
+// L'app installata resta aperta per giorni: tornando in primo piano Oggi si aggiorna.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && leggiRotta(location.hash).nome === 'oggi') void mostra();
+});
 void mostra();

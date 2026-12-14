@@ -1,12 +1,11 @@
 import type { Database } from '../db/database';
-import type { Attivita, Foto } from '../db/tipi';
+import type { Foto } from '../db/tipi';
+import { daFare } from '../diario/agenda';
 import { dataLocale, ordina } from '../foto/linea';
 import { el } from '../ui/dom';
 import { riquadroFoto } from '../ui/foto';
 import { icona } from '../ui/icone';
 import { contiene } from '../ui/testo';
-
-const aperta = (a: Attivita) => a.stato === 'da-fare' || a.stato === 'rimandata';
 
 export async function elencoPiante(
   db: Database,
@@ -22,7 +21,7 @@ export async function elencoPiante(
   const oggi = dataLocale();
   const aperte = new Map<string, number>();
   const urgenti = new Set<string>();
-  for (const a of attivita.filter(aperta)) {
+  for (const a of attivita.filter(daFare)) {
     aperte.set(a.piantaId, (aperte.get(a.piantaId) ?? 0) + 1);
     if (a.priorita === 1 && a.finestraInizio <= oggi && oggi <= a.finestraFine) {
       urgenti.add(a.piantaId);

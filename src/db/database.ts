@@ -125,11 +125,21 @@ export async function salvaFoto(
 
 /** Se era il riferimento, passa alla foto adatta più vecchia rimasta. */
 export async function eliminaFoto(db: Database, id: string): Promise<void> {
-  const tx = db.transaction(['piante', 'foto'], 'readwrite');
+  const tx = db.transaction(['piante', 'foto', 'interventi'], 'readwrite');
   const archivio = tx.objectStore('foto');
   const foto = await archivio.get(id);
   if (foto) {
     await archivio.delete(id);
+    const intervento = foto.interventoId
+      ? await tx.objectStore('interventi').get(foto.interventoId)
+      : undefined;
+    if (intervento) {
+      await tx.objectStore('interventi').put({
+        ...intervento,
+        fotoIds: intervento.fotoIds.filter((f) => f !== id),
+        modificatoIl: new Date().toISOString(),
+      });
+    }
     const pianta = await tx.objectStore('piante').get(foto.piantaId);
     if (pianta?.fotoRiferimentoId === id) {
       const rimaste = await archivio.index('piantaId').getAll(foto.piantaId);

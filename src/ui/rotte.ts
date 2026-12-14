@@ -1,8 +1,13 @@
 export type Rotta =
   | { nome: 'oggi' | 'piante' | 'esporta' | 'prove' | 'importa' | 'pianta-nuova' }
-  | { nome: 'pianta' | `pianta-${Parte}`; id: string };
+  | { nome: 'pianta' | `pianta-${Parte}`; id: string }
+  | {
+      nome: 'intervento' | 'misura' | 'attivita' | 'attivita-modifica' | 'attivita-fatta';
+      id: string;
+    };
 
-type Parte = 'modifica' | 'foto' | 'fotocamera' | 'confronto';
+type Parte =
+  'modifica' | 'foto' | 'fotocamera' | 'confronto' | 'intervento' | 'misura' | 'attivita';
 
 const FISSE = {
   '#/piante': 'piante',
@@ -12,21 +17,32 @@ const FISSE = {
   '#/prove': 'prove',
 } as const;
 
+const PIANTA =
+  /^#\/piante\/([^/]+)(?:\/(modifica|foto|fotocamera|confronto|intervento|misura|attivita))?$/;
+
 export function leggiRotta(hash: string): Rotta {
   const fissa = FISSE[hash as keyof typeof FISSE];
   if (fissa) return { nome: fissa };
-  const pianta = /^#\/piante\/([^/]+)(?:\/(modifica|foto|fotocamera|confronto))?$/.exec(
-    hash,
-  );
+  const pianta = PIANTA.exec(hash);
   if (pianta) {
     const parte = pianta[2] as Parte | undefined;
     return { nome: parte ? `pianta-${parte}` : 'pianta', id: pianta[1]! };
+  }
+  const voce = /^#\/(interventi|misure)\/([^/]+)$/.exec(hash);
+  if (voce) {
+    return { nome: voce[1] === 'misure' ? 'misura' : 'intervento', id: voce[2]! };
+  }
+  const attivita = /^#\/attivita\/([^/]+)(?:\/(modifica|fatta))?$/.exec(hash);
+  if (attivita) {
+    const parte = attivita[2] as 'modifica' | 'fatta' | undefined;
+    return { nome: parte ? `attivita-${parte}` : 'attivita', id: attivita[1]! };
   }
   return { nome: 'oggi' };
 }
 
 /** La voce della barra in basso da evidenziare. */
 export function sezioneDi({ nome }: Rotta): 'oggi' | 'piante' | 'esporta' {
-  if (nome.startsWith('pianta') || nome === 'piante') return 'piante';
-  return nome === 'esporta' || nome === 'importa' ? 'esporta' : 'oggi';
+  if (nome === 'esporta' || nome === 'importa') return 'esporta';
+  if (nome === 'oggi' || nome === 'prove' || nome.startsWith('attivita')) return 'oggi';
+  return 'piante';
 }

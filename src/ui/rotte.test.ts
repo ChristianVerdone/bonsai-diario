@@ -29,6 +29,21 @@ describe('leggiRotta', () => {
     expect(sezioneDi(rotta)).toBe('piante');
   });
 
+  it.each([
+    ['#/piante/abc/intervento', 'pianta-intervento', 'piante'],
+    ['#/piante/abc/misura', 'pianta-misura', 'piante'],
+    ['#/piante/abc/attivita', 'pianta-attivita', 'piante'],
+    ['#/interventi/abc', 'intervento', 'piante'],
+    ['#/misure/abc', 'misura', 'piante'],
+    ['#/attivita/abc', 'attivita', 'oggi'],
+    ['#/attivita/abc/modifica', 'attivita-modifica', 'oggi'],
+    ['#/attivita/abc/fatta', 'attivita-fatta', 'oggi'],
+  ])('"%s" → %s', (hash, nome, sezione) => {
+    const rotta = leggiRotta(hash);
+    expect(rotta).toEqual({ nome, id: 'abc' });
+    expect(sezioneDi(rotta)).toBe(sezione);
+  });
+
   it('evidenzia la sezione giusta', () => {
     expect(sezioneDi(leggiRotta('#/piante/abc'))).toBe('piante');
     expect(sezioneDi(leggiRotta('#/importa'))).toBe('esporta');
