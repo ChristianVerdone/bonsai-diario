@@ -3,6 +3,9 @@
 App installabile (PWA) per il diario dei bonsai. Funziona offline e i dati restano solo sul
 telefono.
 
+App pubblicata: <https://christianverdone.github.io/bonsai-diario/>. Su iPhone: aprila in
+Safari, poi Condividi e “Aggiungi alla schermata Home”.
+
 ## Sviluppo
 
 ```
