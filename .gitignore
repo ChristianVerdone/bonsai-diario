@@ -8,6 +8,6 @@ PIANO-SVILUPPO-APP.md
 import-iniziale*.json
 bonsai-backup-*.zip
 bonsai-report-*.zip
-piano*.json
-dati.json
+/piano*.json
+/dati.json
 /dati-locali/

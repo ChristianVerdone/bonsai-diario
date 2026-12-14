@@ -19,13 +19,17 @@ function messaggio(errore: unknown): string {
 }
 
 function pulsante(testo: string, azione: () => unknown): HTMLButtonElement {
+  const errore = (e: unknown) => annota(`Errore (${testo})`, messaggio(e));
   return el('button', {
     type: 'button',
     textContent: testo,
     onclick: () => {
-      Promise.resolve()
-        .then(azione)
-        .catch((errore: unknown) => annota(`Errore (${testo})`, messaggio(errore)));
+      // L'azione parte subito: iOS concede condivisione e permessi solo dentro il tocco.
+      try {
+        Promise.resolve(azione()).catch(errore);
+      } catch (e) {
+        errore(e);
+      }
     },
   });
 }
