@@ -19,10 +19,10 @@ versione 0.1.0.
 
 ## Fase 1
 
-| Prova                                                               | Esito | Note |
-| ------------------------------------------------------------------- | ----- | ---- |
-| La versione 0.2.0 compare in Oggi                                   |       |      |
-| Il file .json si può selezionare                                    |       |      |
-| Anteprima: 10 piante, 10 voci di diario, 45 attività, 5 da rivedere |       |      |
-| Le 10 piante compaiono con dati, cura e diario                      |       |      |
-| Reimportando lo stesso file risultano 0 nuovi                       |       |      |
+| Prova                                                               | Esito         | Note                                                       |
+| ------------------------------------------------------------------- | ------------- | ---------------------------------------------------------- |
+| La versione 0.2.0 compare in Oggi                                   | Superata      | L'import esiste solo dalla 0.2.0                           |
+| Il file .json si può selezionare                                    | Superata      |                                                            |
+| Anteprima: 10 piante, 10 voci di diario, 45 attività, 5 da rivedere | Da confermare |                                                            |
+| Le 10 piante compaiono con dati, cura e diario                      | Parziale      | Le piante ci sono tutte; dati, cura e diario da confermare |
+| Reimportando lo stesso file risultano 0 nuovi                       | Da confermare | Verificato solo su Chrome da PC                            |
