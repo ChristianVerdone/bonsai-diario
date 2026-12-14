@@ -157,7 +157,8 @@ export async function fotocamera(
   }
 
   async function accendi(): Promise<void> {
-    if (segnale.aborted || document.hidden || flusso || scattata) return;
+    // Dopo un rifiuto non si richiede: iOS si nasconde a ogni foto di sistema.
+    if (segnale.aborted || document.hidden || flusso || scattata || soloSistema) return;
     try {
       const nuovo = await navigator.mediaDevices.getUserMedia({
         video: {
