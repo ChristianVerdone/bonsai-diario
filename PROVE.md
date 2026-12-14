@@ -31,13 +31,13 @@ versione 0.1.0.
 
 Versione 0.3.0: nuovo aspetto "Giardino" e foto.
 
-| Prova                                                       | Esito               | Note                                                                                   |
-| ----------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
-| La versione 0.3.0 compare in Oggi                           | Superata            |                                                                                        |
-| Aspetto chiaro e scuro, uso con una mano                    | Superata            | “Molto meglio così”                                                                    |
-| Fotocamera dal vivo: risoluzione dello scatto               | Superata            | Solo la richiesta di permesso, nessun avviso: almeno 1600 px                           |
-| La foto di riferimento si sovrappone e aiuta l'inquadratura | Superata            | Si vede in trasparenza e piace                                                         |
-| Foto da "Fotocamera di iPhone" e dalla galleria, dritte     | Da confermare       |                                                                                        |
-| Due foto di controllo confrontate con il cursore            | Superata            | È il "Fatto quando" della fase                                                         |
-| Le foto restano dopo aver chiuso e riaperto l'app           | Superata            |                                                                                        |
-| Modificare i dettagli di una foto                           | Fallita nella 0.3.0 | La foto diventava illeggibile (WebKit, bug 235687); corretto nella 0.3.1, da riprovare |
+| Prova                                                       | Esito         | Note                                                            |
+| ----------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
+| La versione 0.3.0 compare in Oggi                           | Superata      |                                                                 |
+| Aspetto chiaro e scuro, uso con una mano                    | Superata      | “Molto meglio così”                                             |
+| Fotocamera dal vivo: risoluzione dello scatto               | Superata      | Solo la richiesta di permesso, nessun avviso: almeno 1600 px    |
+| La foto di riferimento si sovrappone e aiuta l'inquadratura | Superata      | Si vede in trasparenza e piace                                  |
+| Foto da "Fotocamera di iPhone" e dalla galleria, dritte     | Da confermare |                                                                 |
+| Due foto di controllo confrontate con il cursore            | Superata      | È il "Fatto quando" della fase                                  |
+| Le foto restano dopo aver chiuso e riaperto l'app           | Superata      |                                                                 |
+| Modificare i dettagli di una foto                           | Superata      | Fallita nella 0.3.0 (WebKit, bug 235687), superata con la 0.3.1 |
