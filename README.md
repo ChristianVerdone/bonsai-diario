@@ -27,12 +27,13 @@ Le icone si rigenerano con `powershell -NoProfile -File scripts/genera-icone.ps1
 
 ## Punti da verificare
 
-| Punto                               | Stato                                                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Condivisione dello ZIP              | Chrome (Android) non la permette. Su iPhone: da provare                                           |
-| Claude legge le foto dentro lo ZIP  | Da provare                                                                                        |
-| Archiviazione persistente su iPhone | Da provare. Secondo WebKit il limite di 7 giorni riguarda Safari, non le app sulla schermata Home |
-| Badge sull'icona                    | Su iPhone serve l'app installata e il permesso notifiche: da provare                              |
-| Orientamento delle foto             | Da provare                                                                                        |
+| Punto                               | Stato                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Condivisione dello ZIP              | Funziona su iPhone (Chrome su Android non la permette)                                          |
+| Claude legge le foto dentro lo ZIP  | Sì, verificato il 14/12/2026                                                                    |
+| Archiviazione persistente su iPhone | Concessa. Secondo WebKit il limite di 7 giorni riguarda Safari, non le app sulla schermata Home |
+| Badge sull'icona                    | Impostato senza errori con il permesso notifiche; comparsa sull'icona da confermare             |
+| Orientamento delle foto             | Corretto con `imageOrientation: 'from-image'`                                                   |
+| Risoluzione della fotocamera        | Senza richieste esplicite dà 480×640: in Fase 2 chiedere `width`/`height` alti                  |
 
 Gli esiti delle prove sul telefono vanno in `PROVE.md`.
