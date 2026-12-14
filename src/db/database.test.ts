@@ -2,12 +2,16 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   apriDatabase,
+  eliminaFoto,
   eliminaPianta,
   importaDati,
+  leggiFoto,
   leggiImpostazioni,
   leggiStorico,
+  salvaFoto,
   salvaPianta,
   type Database,
+  type DatiFoto,
 } from './database';
 import type { Attivita, FileDati, Pianta } from './tipi';
 
@@ -100,6 +104,67 @@ describe('importaDati', () => {
 
     expect(await db.getAllKeys('piante')).toEqual(['p1']);
     expect(await db.getAllKeys('attivita')).toEqual(['a1']);
+  });
+});
+
+describe('foto', () => {
+  const dati = (extra: Partial<DatiFoto> = {}): DatiFoto => ({
+    piantaId: 'p1',
+    data: '2027-03-01',
+    tipo: 'controllo',
+    lato: 'fronte',
+    blob: new Blob(['grande']),
+    miniatura: new Blob(['piccola']),
+    larghezza: 1920,
+    altezza: 2560,
+    ...extra,
+  });
+  const riferimento = async () => (await db.get('piante', 'p1'))?.fotoRiferimentoId;
+
+  beforeEach(async () => {
+    await db.put('piante', pianta('p1', 'prima'));
+  });
+
+  it('usa come riferimento la prima foto di controllo vista di fronte', async () => {
+    await salvaFoto(db, dati({ lato: 'retro' }));
+    await salvaFoto(db, dati({ tipo: 'dettaglio' }));
+    expect(await riferimento()).toBeUndefined();
+
+    const prima = await salvaFoto(db, dati());
+    await salvaFoto(db, dati({ data: '2027-06-01' }));
+
+    expect(await riferimento()).toBe(prima.id);
+  });
+
+  it('elimina e passa il riferimento alla foto adatta più vecchia', async () => {
+    const prima = await salvaFoto(db, dati({ data: '2027-03-01' }));
+    const terza = await salvaFoto(db, dati({ data: '2027-09-01' }));
+    const seconda = await salvaFoto(db, dati({ data: '2027-06-01' }));
+
+    await eliminaFoto(db, prima.id);
+    expect(await riferimento()).toBe(seconda.id);
+
+    await eliminaFoto(db, seconda.id);
+    await eliminaFoto(db, terza.id);
+    expect(await riferimento()).toBeUndefined();
+    expect(await leggiFoto(db, 'p1')).toEqual([]);
+  });
+
+  it('modifica una foto conservando la data di creazione', async () => {
+    const creata = await salvaFoto(db, dati());
+    const cambiata = await salvaFoto(db, dati({ nota: 'Filo tolto' }), creata.id);
+
+    expect(cambiata.creatoIl).toBe(creata.creatoIl);
+    expect((await leggiFoto(db, 'p1')).map((f) => f.nota)).toEqual(['Filo tolto']);
+  });
+
+  it('"sostituisci" conserva foto e riferimento delle piante che restano', async () => {
+    const tenuta = await salvaFoto(db, dati());
+
+    await importaDati(db, file(), 'sostituisci');
+
+    expect(await db.getAllKeys('foto')).toEqual([tenuta.id]);
+    expect(await riferimento()).toBe(tenuta.id);
   });
 });
 

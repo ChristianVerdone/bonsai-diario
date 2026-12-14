@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { ordina } from '../foto/linea';
 import { MIGRAZIONI } from './migrazioni';
 import {
   IMPOSTAZIONI_INIZIALI,
@@ -76,6 +77,65 @@ export async function eliminaPianta(db: Database, id: string): Promise<void> {
   await tx.done;
 }
 
+export type DatiFoto = Omit<Foto, 'id' | 'creatoIl' | 'modificatoIl'>;
+
+export async function leggiFoto(db: Database, piantaId: string): Promise<Foto[]> {
+  return ordina(await db.getAllFromIndex('foto', 'piantaId', piantaId));
+}
+
+/** La guida per l'inquadratura è una foto di controllo vista di fronte (§10). */
+const adattaComeRiferimento = (f: Pick<Foto, 'tipo' | 'lato'>) =>
+  f.tipo === 'controllo' && f.lato === 'fronte';
+
+/** Crea o aggiorna una foto; la prima adatta diventa il riferimento della pianta. */
+export async function salvaFoto(
+  db: Database,
+  dati: DatiFoto,
+  id?: string,
+): Promise<Foto> {
+  const adesso = new Date().toISOString();
+  const tx = db.transaction(['piante', 'foto'], 'readwrite');
+  const prima = id ? await tx.objectStore('foto').get(id) : undefined;
+  const foto: Foto = {
+    ...dati,
+    id: id ?? crypto.randomUUID(),
+    creatoIl: prima?.creatoIl ?? adesso,
+    modificatoIl: adesso,
+  };
+  await tx.objectStore('foto').put(foto);
+  const pianta = await tx.objectStore('piante').get(foto.piantaId);
+  if (pianta && !pianta.fotoRiferimentoId && adattaComeRiferimento(foto)) {
+    await tx.objectStore('piante').put({
+      ...pianta,
+      fotoRiferimentoId: foto.id,
+      modificatoIl: adesso,
+    });
+  }
+  await tx.done;
+  return foto;
+}
+
+/** Se era il riferimento, passa alla foto adatta più vecchia rimasta. */
+export async function eliminaFoto(db: Database, id: string): Promise<void> {
+  const tx = db.transaction(['piante', 'foto'], 'readwrite');
+  const archivio = tx.objectStore('foto');
+  const foto = await archivio.get(id);
+  if (foto) {
+    await archivio.delete(id);
+    const pianta = await tx.objectStore('piante').get(foto.piantaId);
+    if (pianta?.fotoRiferimentoId === id) {
+      const rimaste = await archivio.index('piantaId').getAll(foto.piantaId);
+      const erede = ordina(rimaste.filter(adattaComeRiferimento)).at(-1);
+      await tx.objectStore('piante').put({
+        ...pianta,
+        fotoRiferimentoId: erede?.id,
+        modificatoIl: new Date().toISOString(),
+      });
+    }
+  }
+  await tx.done;
+}
+
 export async function leggiStorico(db: Database, piantaId: string) {
   const [attivita, interventi, misure] = await Promise.all([
     db.getAllFromIndex('attivita', 'piantaId', piantaId),
@@ -122,8 +182,13 @@ export async function importaDati(
     'readwrite',
   );
   const piante = tx.objectStore('piante');
+  // La guida per l'inquadratura non sta nel file: va conservata quando si sostituisce.
+  const riferimenti = new Map<string, string>();
 
   if (modo === 'sostituisci' && !prova) {
+    for (const p of await piante.getAll()) {
+      if (p.fotoRiferimentoId) riferimenti.set(p.id, p.fotoRiferimentoId);
+    }
     await piante.clear();
     for (const nome of ELENCHI) await tx.objectStore(nome).clear();
     await tx.objectStore('impostazioni').clear();
@@ -146,7 +211,12 @@ export async function importaDati(
       rinominate.set(pianta.id, esistente.id);
     } else {
       conteggi.piante.nuovi++;
-      if (!prova) await piante.put(pianta);
+      if (!prova) {
+        const riferimento = riferimenti.get(pianta.id);
+        await piante.put(
+          riferimento ? { ...pianta, fotoRiferimentoId: riferimento } : pianta,
+        );
+      }
     }
   }
 

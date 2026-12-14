@@ -1,6 +1,8 @@
 import { salvaPianta, type Database } from '../db/database';
 import { GRUPPI, type Gruppo } from '../db/tipi';
 import { el } from '../ui/dom';
+import { messaggioSalvataggio } from '../ui/errori';
+import { testata } from '../ui/testata';
 import { slugLibero } from '../ui/testo';
 
 const ASPETTI = [
@@ -75,10 +77,7 @@ export async function moduloPianta(db: Database, id?: string): Promise<HTMLEleme
         evento.preventDefault();
         salva().catch((e: unknown) => {
           errore.hidden = false;
-          errore.textContent =
-            e instanceof DOMException && e.name === 'QuotaExceededError'
-              ? 'Spazio esaurito sul telefono: la pianta non è stata salvata.'
-              : `Salvataggio non riuscito: ${String(e)}`;
+          errore.textContent = messaggioSalvataggio(e);
         });
       },
     },
@@ -107,7 +106,10 @@ export async function moduloPianta(db: Database, id?: string): Promise<HTMLEleme
   return el(
     'section',
     {},
-    el('h1', { textContent: pianta ? `Modifica ${pianta.nome}` : 'Nuova pianta' }),
+    pianta
+      ? testata(`#/piante/${pianta.id}`, pianta.nome)
+      : testata('#/piante', 'Piante'),
+    el('h1', { textContent: pianta ? 'Modifica' : 'Nuova pianta' }),
     modulo,
   );
 }

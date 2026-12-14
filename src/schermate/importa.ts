@@ -102,7 +102,7 @@ export function importa(db: Database): HTMLElement {
         onclick: async () => {
           const conferma = await chiedi(
             'Sostituire tutto?',
-            'Piante, diario, attività e misure dell’app vengono cancellati e rimpiazzati da quelli del file.',
+            'Piante, diario, attività e misure dell’app vengono cancellati e rimpiazzati da quelli del file. Le foto restano solo per le piante presenti nel file.',
             [{ valore: 'si', testo: 'Sostituisci', pericolo: true }],
           );
           if (conferma) await scrivi(dati, 'sostituisci').catch(fallito);
