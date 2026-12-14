@@ -44,12 +44,15 @@ Versione 0.3.0: nuovo aspetto "Giardino" e foto.
 
 ## Fase 3
 
-Versione 0.4.0: interventi, misure, attività e schermata Oggi.
+Versione 0.4.0: interventi, misure, attività e schermata Oggi. La prima finestra delle schede
+si apre il 20/02/2027: per provare subito si usa un’attività creata a mano, da eliminare dopo
+insieme alla sua voce di diario.
 
 | Prova                                                            | Esito         | Note                      |
 | ---------------------------------------------------------------- | ------------- | ------------------------- |
 | La versione 0.4.0 compare in fondo a Oggi                        | Da confermare | Chiudere e riaprire l’app |
-| Un’attività importata compare in Oggi nella sua finestra         | Da confermare |                           |
+| Un’attività creata a mano (finestra da oggi) compare in Oggi     | Da confermare |                           |
+| Un’attività importata compare in Oggi nella sua finestra         | Da confermare | Possibile dal 21/01/2027  |
 | Fatta: il modulo arriva compilato                                | Da confermare |                           |
 | Con Scatta e Dalla galleria le foto si allegano, e sono dritte   | Da confermare |                           |
 | La voce compare nel diario della pianta con le foto              | Da confermare | È il “Fatto quando”       |
