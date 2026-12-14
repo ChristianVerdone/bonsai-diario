@@ -8,7 +8,7 @@ versione 0.1.0.
 | Prova                                         | Esito         | Note                                              |
 | --------------------------------------------- | ------------- | ------------------------------------------------- |
 | Aggiunta alla schermata Home                  | Superata      | `Installata: sì`                                  |
-| Apertura in modalità aereo                    | Da confermare | Verificata solo su Chrome da PC                   |
+| Apertura in modalità aereo                    | Superata      | Confermata sull'iPhone                            |
 | Condivisione dello ZIP                        | Superata      | `canShare: sì` e lo ZIP è arrivato a Claude       |
 | Claude descrive forme, colori e numero giusti | Superata      | Triangolo rosso, cerchio blu, numero 7            |
 | Download dello ZIP                            | Da confermare |                                                   |
