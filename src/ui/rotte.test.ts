@@ -1,19 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { leggiRotta } from './rotte';
+import { leggiRotta, sezioneDi } from './rotte';
 
 describe('leggiRotta', () => {
-  it('usa la schermata Oggi quando non c’è hash', () => {
-    expect(leggiRotta('')).toBe('oggi');
-    expect(leggiRotta('#/')).toBe('oggi');
+  it.each([
+    ['', 'oggi'],
+    ['#/', 'oggi'],
+    ['#/piante', 'piante'],
+    ['#/piante/nuova', 'pianta-nuova'],
+    ['#/esporta', 'esporta'],
+    ['#/importa', 'importa'],
+    ['#/prove', 'prove'],
+    ['#/inesistente', 'oggi'],
+  ])('"%s" → %s', (hash, nome) => {
+    expect(leggiRotta(hash)).toEqual({ nome });
   });
 
-  it('riconosce le schermate note', () => {
-    expect(leggiRotta('#/piante')).toBe('piante');
-    expect(leggiRotta('#/esporta')).toBe('esporta');
-    expect(leggiRotta('#/prove')).toBe('prove');
+  it('estrae l’id della pianta', () => {
+    expect(leggiRotta('#/piante/abc-1')).toEqual({ nome: 'pianta', id: 'abc-1' });
+    expect(leggiRotta('#/piante/abc-1/modifica')).toEqual({
+      nome: 'pianta-modifica',
+      id: 'abc-1',
+    });
   });
 
-  it('torna a Oggi per un indirizzo sconosciuto', () => {
-    expect(leggiRotta('#/inesistente')).toBe('oggi');
+  it('evidenzia la sezione giusta', () => {
+    expect(sezioneDi(leggiRotta('#/piante/abc'))).toBe('piante');
+    expect(sezioneDi(leggiRotta('#/importa'))).toBe('esporta');
+    expect(sezioneDi(leggiRotta('#/prove'))).toBe('oggi');
   });
 });

@@ -1,21 +1,25 @@
 {
   "name": "bonsai-diario",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc -p scripts && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint . && prettier --check ."
+    "lint": "eslint . && prettier --check .",
+    "importa-schede": "node scripts/importa-schede.ts"
   },
   "dependencies": {
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "idb": "^8.0.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
+    "fake-indexeddb": "^6.2.9",
     "prettier": "^3.10.3",
     "typescript": "~6.0",
     "typescript-eslint": "^8.75.0",

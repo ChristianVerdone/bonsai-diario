@@ -18,10 +18,18 @@ npm run build
 
 Le icone si rigenerano con `powershell -NoProfile -File scripts/genera-icone.ps1`.
 
+## Importare le schede
+
+`npm run importa-schede` legge le cartelle accanto al progetto (sola lettura) e scrive
+`dati-locali/import-iniziale.json` con un riepilogo da controllare. Il file va portato sul
+telefono e aperto da **Esporta → Importa dati**, nell'app installata. Formato e regole in
+[docs/formato-dati.md](docs/formato-dati.md).
+
 ## Librerie
 
 | Libreria          | Motivo                                       |
 | ----------------- | -------------------------------------------- |
+| `idb`             | Aggiunge le promise a IndexedDB              |
 | `fflate`          | Il browser non ha un'API per creare ZIP      |
 | `vite-plugin-pwa` | Genera manifest e precache per l'uso offline |
 

@@ -33,6 +33,12 @@ export function segnaposto(quale: keyof typeof TESTI): HTMLElement {
     );
   }
 
+  if (quale === 'esporta') {
+    sezione.append(
+      el('a', { href: '#/importa', className: 'pulsante', textContent: 'Importa dati' }),
+    );
+  }
+
   if (quale === 'oggi') {
     sezione.append(
       el(

@@ -10,6 +10,7 @@ l'app sul suo iPhone prima di andare avanti.
 - `npm run dev`: server di sviluppo
 - `npm test`: test (Vitest)
 - `npm run lint`: ESLint e Prettier
+- `npm run importa-schede`: schede markdown → `dati-locali/import-iniziale.json`
 - `npm run build`: controllo dei tipi e build in `dist/`
 
 ## Regole
