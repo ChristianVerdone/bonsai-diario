@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   apriDatabase,
   eliminaFoto,
@@ -156,6 +156,23 @@ describe('foto', () => {
 
     expect(cambiata.creatoIl).toBe(creata.creatoIl);
     expect((await leggiFoto(db, 'p1')).map((f) => f.nota)).toEqual(['Filo tolto']);
+  });
+
+  // Su WebKit un Blob riletto e risalvato perde il contenuto (bug 235687).
+  it('salva sempre una copia dei byte, anche quando cambiano solo i dettagli', async () => {
+    const creata = await salvaFoto(db, dati());
+    const [letta] = await leggiFoto(db, 'p1');
+    const blob = new Blob(['grande'], { type: 'image/jpeg' });
+    const miniatura = new Blob(['piccola'], { type: 'image/jpeg' });
+    const spie = [vi.spyOn(blob, 'arrayBuffer'), vi.spyOn(miniatura, 'arrayBuffer')];
+
+    await salvaFoto(db, { ...letta!, blob, miniatura, nota: 'Cambiata' }, creata.id);
+
+    for (const spia of spie) expect(spia).toHaveBeenCalledOnce();
+    const [riletta] = await leggiFoto(db, 'p1');
+    expect(await riletta!.blob.text()).toBe('grande');
+    expect(await riletta!.miniatura.text()).toBe('piccola');
+    expect(riletta!.blob.type).toBe('image/jpeg');
   });
 
   it('"sostituisci" conserva foto e riferimento delle piante che restano', async () => {

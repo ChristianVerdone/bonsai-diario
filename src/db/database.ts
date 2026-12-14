@@ -87,17 +87,25 @@ export async function leggiFoto(db: Database, piantaId: string): Promise<Foto[]>
 const adattaComeRiferimento = (f: Pick<Foto, 'tipo' | 'lato'>) =>
   f.tipo === 'controllo' && f.lato === 'fronte';
 
+// WebKit perde il contenuto di un Blob letto da IndexedDB e risalvato così com'è
+// (bug 235687): si scrive sempre una copia fatta in memoria.
+const copia = async (b: Blob) => new Blob([await b.arrayBuffer()], { type: b.type });
+
 /** Crea o aggiorna una foto; la prima adatta diventa il riferimento della pianta. */
 export async function salvaFoto(
   db: Database,
   dati: DatiFoto,
   id?: string,
 ): Promise<Foto> {
+  // Prima della transazione: aspettare altro al suo interno la chiuderebbe.
+  const [blob, miniatura] = await Promise.all([copia(dati.blob), copia(dati.miniatura)]);
   const adesso = new Date().toISOString();
   const tx = db.transaction(['piante', 'foto'], 'readwrite');
   const prima = id ? await tx.objectStore('foto').get(id) : undefined;
   const foto: Foto = {
     ...dati,
+    blob,
+    miniatura,
     id: id ?? crypto.randomUUID(),
     creatoIl: prima?.creatoIl ?? adesso,
     modificatoIl: adesso,
