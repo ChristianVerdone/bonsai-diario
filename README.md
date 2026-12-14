@@ -33,6 +33,18 @@ foto si salvano nell'app (lato lungo 2560 px, miniatura 320 px) e si confrontano
 cursore. Finché non c'è il backup (Fase 4) sono l'unica copia: quelle scattate nell'app non
 finiscono nella galleria del telefono.
 
+## Oggi e diario
+
+**Oggi** mostra le attività scadute, quelle con la finestra aperta (per priorità, poi
+scadenza), quelle che si aprono entro 30 giorni e, nei mesi di controllo, le piante ancora
+senza foto del mese. Le piante archiviate non compaiono.
+
+- **Fatta** apre il modulo del diario già compilato e collega voce e attività. Eliminando la
+  voce, l'attività torna da fare.
+- **Rimanda** di 2 settimane o un mese sposta l'inizio (da oggi, se la finestra è già aperta)
+  e lascia almeno 14 giorni per farlo; «All'anno prossimo» sposta l'intera finestra.
+- **Salta** la toglie da Oggi; dal dettaglio si può riaprire.
+
 ## Librerie
 
 | Libreria          | Motivo                                       |
