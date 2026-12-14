@@ -7,12 +7,22 @@ import { elencoPiante } from './schermate/piante';
 import { prove } from './schermate/prove';
 import { segnaposto } from './schermate/segnaposto';
 import { el } from './ui/dom';
+import { icona, type Icona } from './ui/icone';
 import { leggiRotta, sezioneDi, type Rotta } from './ui/rotte';
 
 const schermata = document.querySelector<HTMLElement>('#schermata')!;
 const database = apriDatabase();
 // Chiede al telefono di non cancellare i dati quando manca spazio (§7).
 navigator.storage?.persist?.().catch(() => {});
+
+const ICONE: Record<string, Icona> = {
+  oggi: 'calendario',
+  piante: 'foglia',
+  esporta: 'esporta',
+};
+for (const link of document.querySelectorAll<HTMLAnchorElement>('.barra a')) {
+  link.prepend(icona(ICONE[sezioneDi(leggiRotta(link.hash))]!));
+}
 
 async function vista(rotta: Rotta): Promise<HTMLElement> {
   switch (rotta.nome) {

@@ -1,28 +1,43 @@
+/* Tema "Giardino": verde chiaro, forme arrotondate; segue chiaro e scuro del telefono. */
 :root {
-  --sfondo: #f6f4ee;
+  --sfondo: #eef6ea;
   --superficie: #ffffff;
-  --testo: #1e241f;
-  --tenue: #5c655d;
-  --verde: #2f5d3a;
+  --testo: #16301c;
+  --tenue: #4f6455;
+  --verde: #1f6b31;
   --su-verde: #ffffff;
-  --bordo: #d9d5c9;
+  --foglia: #cfe8c6;
+  --su-foglia: #1d5a2b;
+  --bordo: #d3e3cd;
+  --salute: #ffe2c2;
+  --su-salute: #7a3d00;
+  --info: #d8ebfa;
+  --su-info: #0c447c;
   --avviso: #fff1cc;
   --pericolo: #a3261f;
   --su-pericolo: #ffffff;
+  --raggio: 14px;
+  --barra: 62px;
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  font-family: ui-rounded, system-ui, sans-serif;
+  line-height: 1.45;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --sfondo: #131613;
-    --superficie: #1d221e;
-    --testo: #e9ede7;
-    --tenue: #a7b0a6;
-    --verde: #8fc79a;
-    --su-verde: #10210f;
-    --bordo: #343b34;
+    --sfondo: #0f1a11;
+    --superficie: #1a2a1d;
+    --testo: #e8f3e6;
+    --tenue: #a3b8a6;
+    --verde: #8fd49a;
+    --su-verde: #0c2210;
+    --foglia: #264a2c;
+    --su-foglia: #b9e2ba;
+    --bordo: #2c4230;
+    --salute: #4d2f0c;
+    --su-salute: #ffd29a;
+    --info: #10324d;
+    --su-info: #b5d4f4;
     --avviso: #4a3d12;
     --pericolo: #f2a19b;
     --su-pericolo: #2b0604;
@@ -37,29 +52,52 @@ body {
   margin: 0;
   background: var(--sfondo);
   color: var(--testo);
+  -webkit-tap-highlight-color: transparent;
 }
 
 main {
   max-width: 40rem;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 1rem) 1rem
-    calc(env(safe-area-inset-bottom) + 6rem);
+  padding: calc(env(safe-area-inset-top) + 0.5rem) 1rem
+    calc(env(safe-area-inset-bottom) + var(--barra) + 1.5rem);
   outline: none;
 }
 
 h1 {
-  font-size: 1.6rem;
+  margin: 0.75rem 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
 
 h2 {
-  font-size: 1.1rem;
-  margin-top: 2rem;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.icona {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tenue {
+  color: var(--tenue);
+  font-size: 0.9rem;
 }
 
 .avviso {
-  background: var(--avviso);
-  border-radius: 0.6rem;
   padding: 0.75rem 1rem;
+  border-radius: var(--raggio);
+  background: var(--avviso);
 }
 
 .versione {
@@ -70,20 +108,71 @@ h2 {
 .link {
   display: inline-block;
   min-height: 44px;
-  padding: 0.6rem 0;
+  padding: 0.65rem 0;
   color: var(--verde);
 }
 
-button {
+/* Pulsanti */
+
+button,
+.pulsante {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   min-height: 44px;
   margin: 0 0.5rem 0.5rem 0;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: 0.6rem;
+  padding: 0.5rem 1.15rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
   background: var(--verde);
   color: var(--su-verde);
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secondario {
+  border-color: var(--bordo);
+  background: var(--superficie);
+  color: var(--testo);
+}
+
+.pericolo {
+  background: var(--pericolo);
+  color: var(--su-pericolo);
+}
+
+button:active,
+.pulsante:active,
+.card:active {
+  filter: brightness(0.93);
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+/* Campi */
+
+input:not([type='checkbox'], [type='file'], [type='range']),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--bordo);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--testo);
+  /* 16px: sotto questa misura iOS ingrandisce la pagina sul campo. */
+  font:
+    1rem ui-rounded,
+    system-ui,
+    sans-serif;
 }
 
 input[type='file'] {
@@ -92,35 +181,58 @@ input[type='file'] {
   font: inherit;
 }
 
-textarea {
-  display: block;
+input[type='range'] {
   width: 100%;
-  margin-bottom: 0.5rem;
-  padding: 0.5rem;
-  border: 1px solid var(--bordo);
-  border-radius: 0.6rem;
-  background: var(--superficie);
-  color: var(--testo);
-  font:
-    0.8rem ui-monospace,
-    monospace;
+  min-height: 44px;
+  accent-color: var(--verde);
 }
 
-video,
-.anteprima {
+label {
   display: block;
-  max-width: 100%;
-  margin-bottom: 0.5rem;
-  border: 1px solid var(--bordo);
-  border-radius: 0.6rem;
+  font-weight: 600;
 }
 
-[hidden] {
-  display: none !important;
+.ricerca {
+  position: relative;
 }
+
+.ricerca .icona {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.9rem;
+  color: var(--tenue);
+}
+
+.ricerca input[type='search'] {
+  border-radius: 999px;
+  padding-left: 2.7rem;
+}
+
+.spunta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.spunta input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--verde);
+}
+
+.coppia {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Barra in basso e testata */
 
 .barra {
   position: fixed;
+  z-index: 3;
   inset: auto 0 0;
   display: flex;
   padding-bottom: env(safe-area-inset-bottom);
@@ -130,10 +242,14 @@ video,
 
 .barra a {
   flex: 1;
-  min-height: 56px;
-  display: grid;
-  place-items: center;
+  min-height: var(--barra);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
   color: var(--tenue);
+  font-size: 0.8rem;
   text-decoration: none;
 }
 
@@ -142,113 +258,198 @@ video,
   font-weight: 700;
 }
 
-/* Fase 1: elenco, scheda, moduli e import */
+.testata {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: calc(-1 * env(safe-area-inset-top) - 0.5rem) -1rem 0;
+  padding: env(safe-area-inset-top) 0.5rem 0;
+  background: var(--sfondo);
+}
 
-a.pulsante,
-button.secondario {
-  display: inline-grid;
-  place-items: center;
-  min-height: 44px;
-  margin: 0 0.5rem 0.5rem 0;
-  padding: 0.5rem 1rem;
-  border-radius: 0.6rem;
+.indietro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 48px;
+  padding-right: 0.75rem;
+  color: var(--verde);
   font-weight: 600;
   text-decoration: none;
 }
 
-a.pulsante {
-  background: var(--verde);
-  color: var(--su-verde);
-}
+/* Elenco delle piante */
 
-button.secondario {
-  border: 1px solid var(--bordo);
-  background: var(--superficie);
-  color: var(--testo);
-}
-
-button.pericolo {
-  background: var(--pericolo);
-  color: var(--su-pericolo);
-}
-
-input:not([type='checkbox'], [type='file']),
-select,
-form textarea {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin: 0.25rem 0 0.75rem;
-  padding: 0.5rem;
-  border: 1px solid var(--bordo);
-  border-radius: 0.6rem;
-  background: var(--superficie);
-  color: var(--testo);
-  /* 16px: sotto questa misura iOS ingrandisce la pagina sul campo. */
-  font:
-    1rem system-ui,
-    sans-serif;
-}
-
-label {
-  display: block;
-}
-
-.spunta {
+.intestazione {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
-  min-height: 44px;
 }
 
-.spunta input {
-  width: 1.25rem;
-  height: 1.25rem;
+.intestazione .pulsante {
+  margin: 0;
 }
 
 .griglia {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
   gap: 0.75rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.scheda,
-details {
-  border: 1px solid var(--bordo);
-  border-radius: 0.6rem;
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--raggio);
   background: var(--superficie);
-}
-
-.scheda {
-  display: grid;
-  min-height: 64px;
-  padding: 0.75rem 1rem;
   color: var(--testo);
   text-decoration: none;
 }
 
-.scheda span,
-.tenue {
-  color: var(--tenue);
-  font-size: 0.9rem;
+.card-testo {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.75rem 0.75rem;
 }
 
-details {
-  margin-bottom: 0.5rem;
-  padding: 0 1rem;
+.card-testo strong {
+  line-height: 1.25;
 }
 
-summary {
-  min-height: 44px;
-  padding: 0.6rem 0;
+.foto-o-foglia {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--foglia);
+  color: var(--su-foglia);
+}
+
+.foto-o-foglia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foto-o-foglia .icona {
+  width: 2.5rem;
+  height: 2.5rem;
+  stroke-width: 1.4;
+}
+
+.etichette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.etichetta {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--foglia);
+  color: var(--su-foglia);
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
+.etichetta.salute {
+  background: var(--salute);
+  color: var(--su-salute);
+}
+
+.etichetta.info {
+  background: var(--info);
+  color: var(--su-info);
+}
+
+.vuoto {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 2rem 1rem;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  text-align: center;
+}
+
+.vuoto > .icona {
+  width: 3rem;
+  height: 3rem;
+  color: var(--verde);
+}
+
+/* Scheda pianta */
+
+.copertina {
+  width: 100%;
+  max-height: 45vh;
+  border-radius: var(--raggio);
+}
+
+.copertina .icona {
+  width: 4rem;
+  height: 4rem;
+}
+
+.scheda-pianta {
+  padding-bottom: 4.5rem;
+}
+
+.azioni-fisse {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 calc(var(--barra) + env(safe-area-inset-bottom) + 1px) 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--sfondo);
+}
+
+.azioni-fisse .pulsante {
+  margin: 0;
+}
+
+.azioni-fisse .principale {
+  flex: 1;
+  max-width: 20rem;
+}
+
+details {
+  margin-bottom: 0.6rem;
+  padding: 0 1rem;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+}
+
+details[open] {
+  padding-bottom: 0.75rem;
+}
+
+summary {
+  min-height: 48px;
+  padding: 0.75rem 0;
+  font-weight: 700;
+}
+
 details details {
-  border: 0;
+  margin: 0;
   padding: 0;
+  background: none;
+}
+
+details details summary {
+  color: var(--verde);
+}
+
+dl {
   margin: 0;
 }
 
@@ -263,12 +464,14 @@ dd {
 }
 
 .storico {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .storico > li {
   display: grid;
+  gap: 0.2rem;
   padding: 0.6rem 0;
   border-top: 1px solid var(--bordo);
 }
@@ -291,13 +494,235 @@ td {
 }
 
 dialog {
-  max-width: min(24rem, calc(100vw - 2rem));
-  border: 1px solid var(--bordo);
-  border-radius: 0.8rem;
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1rem;
+  border: 0;
+  border-radius: 20px;
   background: var(--superficie);
   color: var(--testo);
 }
 
+dialog h2 {
+  margin-top: 0;
+}
+
 dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
+  background: rgb(0 0 0 / 55%);
+}
+
+/* Linea del tempo */
+
+.miniature {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.miniature button {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--testo);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.miniature img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.miniature span {
+  padding: 0.25rem;
+}
+
+.foto-grande {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  margin-bottom: 0.75rem;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+/* Fotocamera: copre tutto, barra in basso compresa. */
+
+.fotocamera {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow-y: auto;
+  padding: 0 1rem calc(env(safe-area-inset-bottom) + 1rem);
+  background: var(--sfondo);
+}
+
+.fotocamera > * {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.fotocamera > .testata {
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) 0 0;
+}
+
+.mirino {
+  --proporzione: 0.75;
+  position: relative;
+  width: min(100%, calc(60vh * var(--proporzione)));
+  aspect-ratio: var(--proporzione);
+  overflow: hidden;
+  border-radius: var(--raggio);
+  background: #000000;
+}
+
+.mirino video,
+.mirino img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mirino .riferimento {
+  pointer-events: none;
+}
+
+.terzi {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(33.33% - 0.5px),
+      rgb(255 255 255 / 55%) 33.33%,
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.66% - 0.5px),
+      rgb(255 255 255 / 55%) 66.66%,
+      transparent calc(66.66% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(33.33% - 0.5px),
+      rgb(255 255 255 / 55%) 33.33%,
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.66% - 0.5px),
+      rgb(255 255 255 / 55%) 66.66%,
+      transparent calc(66.66% + 0.5px)
+    );
+}
+
+.scatto {
+  display: flex;
+  justify-content: center;
+  margin-block: 0.75rem;
+}
+
+.scatto button {
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  border: 4px solid var(--superficie);
+  outline: 2px solid var(--verde);
+}
+
+.riferimento-piccolo {
+  display: block;
+  width: 7rem;
+  margin: 0 0 0.75rem;
+  border-radius: 10px;
+}
+
+.file-nascosto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.anteprima {
+  display: block;
+  max-width: 100%;
+  max-height: 55vh;
+  margin: 0 auto 0.75rem;
+  border-radius: var(--raggio);
+}
+
+/* Confronto */
+
+.tendina {
+  --proporzione: 0.75;
+  --taglio: 50%;
+  position: relative;
+  width: min(100%, calc(65vh * var(--proporzione)));
+  margin: 0 auto;
+  aspect-ratio: var(--proporzione);
+  overflow: hidden;
+  border-radius: var(--raggio);
+  background: #000000;
+}
+
+.tendina img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tendina .sopra {
+  clip-path: inset(0 calc(100% - var(--taglio)) 0 0);
+}
+
+.tendina::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--taglio);
+  width: 3px;
+  margin-left: -1.5px;
+  background: #ffffff;
+}
+
+.affiancate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.affiancate figure {
+  margin: 0;
+}
+
+.affiancate img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+/* Schermata "Prove sul telefono" */
+
+.prove textarea {
+  font:
+    0.8rem ui-monospace,
+    monospace;
+}
+
+.prove video {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 0.5rem;
+  border-radius: var(--raggio);
 }

@@ -1,6 +1,7 @@
 import { creaZipDiProva } from '../export/zip-prova';
 import { eInstallata } from '../ui/dispositivo';
 import { el } from '../ui/dom';
+import { testata } from '../ui/testata';
 
 // Schermata temporanea della Fase 0: verifica sul telefono i punti [DA VERIFICARE].
 
@@ -181,7 +182,8 @@ export function prove(): HTMLElement {
 
   return el(
     'section',
-    {},
+    { className: 'prove' },
+    testata('#/', 'Oggi'),
     el('h1', { textContent: 'Prove sul telefono' }),
     el('h2', { textContent: '1. ZIP per Claude' }),
     el('p', {
