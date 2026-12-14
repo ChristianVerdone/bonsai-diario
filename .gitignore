@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dev-dist/
+.env*
+
+# Dati personali: non devono mai finire nel repository pubblico
+PIANO-SVILUPPO-APP.md
+import-iniziale*.json
+bonsai-backup-*.zip
+bonsai-report-*.zip
+piano*.json
+dati.json
+/dati-locali/

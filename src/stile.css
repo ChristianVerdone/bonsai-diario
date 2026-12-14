@@ -1,0 +1,139 @@
+:root {
+  --sfondo: #f6f4ee;
+  --superficie: #ffffff;
+  --testo: #1e241f;
+  --tenue: #5c655d;
+  --verde: #2f5d3a;
+  --su-verde: #ffffff;
+  --bordo: #d9d5c9;
+  --avviso: #fff1cc;
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sfondo: #131613;
+    --superficie: #1d221e;
+    --testo: #e9ede7;
+    --tenue: #a7b0a6;
+    --verde: #8fc79a;
+    --su-verde: #10210f;
+    --bordo: #343b34;
+    --avviso: #4a3d12;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--sfondo);
+  color: var(--testo);
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 1rem) 1rem
+    calc(env(safe-area-inset-bottom) + 6rem);
+  outline: none;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin-top: 2rem;
+}
+
+.avviso {
+  background: var(--avviso);
+  border-radius: 0.6rem;
+  padding: 0.75rem 1rem;
+}
+
+.versione {
+  color: var(--tenue);
+  font-size: 0.85rem;
+}
+
+.link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  color: var(--verde);
+}
+
+button {
+  min-height: 44px;
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--verde);
+  color: var(--su-verde);
+  font: inherit;
+  font-weight: 600;
+}
+
+input[type='file'] {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--bordo);
+  border-radius: 0.6rem;
+  background: var(--superficie);
+  color: var(--testo);
+  font:
+    0.8rem ui-monospace,
+    monospace;
+}
+
+video,
+.anteprima {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--bordo);
+  border-radius: 0.6rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.barra {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--bordo);
+  background: var(--superficie);
+}
+
+.barra a {
+  flex: 1;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  color: var(--tenue);
+  text-decoration: none;
+}
+
+.barra a[aria-current] {
+  color: var(--verde);
+  font-weight: 700;
+}
