@@ -23,6 +23,12 @@ describe('leggiRotta', () => {
     });
   });
 
+  it.each(['foto', 'fotocamera', 'confronto'])('riconosce la schermata %s', (parte) => {
+    const rotta = leggiRotta(`#/piante/abc-1/${parte}`);
+    expect(rotta).toEqual({ nome: `pianta-${parte}`, id: 'abc-1' });
+    expect(sezioneDi(rotta)).toBe('piante');
+  });
+
   it('evidenzia la sezione giusta', () => {
     expect(sezioneDi(leggiRotta('#/piante/abc'))).toBe('piante');
     expect(sezioneDi(leggiRotta('#/importa'))).toBe('esporta');

@@ -18,6 +18,7 @@ const TRATTI = {
   ],
   indietro: ['M15 5l-7 7 7 7'],
   piu: ['M12 5v14M5 12h14'],
+  cerca: [cerchio(11, 11, 6), 'M16 16l4 4'],
   foto: [riquadro(3, 4, 18, 16, 3), cerchio(9, 10, 1.5), 'M5 18l5-5 4 4 3-3 3 3'],
   confronta: ['M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4'],
 };

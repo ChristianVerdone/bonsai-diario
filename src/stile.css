@@ -262,6 +262,9 @@ label {
   position: sticky;
   z-index: 2;
   top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin: calc(-1 * env(safe-area-inset-top) - 0.5rem) -1rem 0;
   padding: env(safe-area-inset-top) 0.5rem 0;
   background: var(--sfondo);
@@ -325,7 +328,7 @@ label {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   overflow: hidden;
   background: var(--foglia);
   color: var(--su-foglia);
@@ -390,7 +393,13 @@ label {
 .copertina {
   width: 100%;
   max-height: 45vh;
+  aspect-ratio: 4 / 3;
   border-radius: var(--raggio);
+}
+
+/* La pianta intera: la chioma non va tagliata. */
+.copertina img {
+  object-fit: contain;
 }
 
 .copertina .icona {
@@ -420,6 +429,17 @@ label {
 .azioni-fisse .principale {
   flex: 1;
   max-width: 20rem;
+  padding-inline: 0.5rem;
+  white-space: nowrap;
+}
+
+.azioni-fisse .secondario {
+  flex-direction: column;
+  gap: 0;
+  min-width: 4.5rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 16px;
+  font-size: 0.75rem;
 }
 
 details {
@@ -638,6 +658,22 @@ dialog::backdrop {
   outline: 2px solid var(--verde);
 }
 
+.scatto .icona {
+  width: 2rem;
+  height: 2rem;
+}
+
+.altri {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.altri button {
+  margin: 0;
+  padding-inline: 0.85rem;
+}
+
 .riferimento-piccolo {
   display: block;
   width: 7rem;
@@ -655,7 +691,7 @@ dialog::backdrop {
 .anteprima {
   display: block;
   max-width: 100%;
-  max-height: 55vh;
+  max-height: 45vh;
   margin: 0 auto 0.75rem;
   border-radius: var(--raggio);
 }

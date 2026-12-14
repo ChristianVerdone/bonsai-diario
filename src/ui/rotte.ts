@@ -1,6 +1,8 @@
 export type Rotta =
   | { nome: 'oggi' | 'piante' | 'esporta' | 'prove' | 'importa' | 'pianta-nuova' }
-  | { nome: 'pianta' | 'pianta-modifica'; id: string };
+  | { nome: 'pianta' | `pianta-${Parte}`; id: string };
+
+type Parte = 'modifica' | 'foto' | 'fotocamera' | 'confronto';
 
 const FISSE = {
   '#/piante': 'piante',
@@ -13,9 +15,12 @@ const FISSE = {
 export function leggiRotta(hash: string): Rotta {
   const fissa = FISSE[hash as keyof typeof FISSE];
   if (fissa) return { nome: fissa };
-  const pianta = /^#\/piante\/([^/]+)(\/modifica)?$/.exec(hash);
+  const pianta = /^#\/piante\/([^/]+)(?:\/(modifica|foto|fotocamera|confronto))?$/.exec(
+    hash,
+  );
   if (pianta) {
-    return { nome: pianta[2] ? 'pianta-modifica' : 'pianta', id: pianta[1]! };
+    const parte = pianta[2] as Parte | undefined;
+    return { nome: parte ? `pianta-${parte}` : 'pianta', id: pianta[1]! };
   }
   return { nome: 'oggi' };
 }

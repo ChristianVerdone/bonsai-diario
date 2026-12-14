@@ -1,6 +1,9 @@
 import './stile.css';
 import { apriDatabase } from './db/database';
+import { confronto } from './schermate/confronto';
+import { fotocamera } from './schermate/fotocamera';
 import { importa } from './schermate/importa';
+import { lineaDelTempo } from './schermate/linea';
 import { moduloPianta } from './schermate/modifica';
 import { schedaPianta } from './schermate/pianta';
 import { elencoPiante } from './schermate/piante';
@@ -24,7 +27,8 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('.barra a')) {
   link.prepend(icona(ICONE[sezioneDi(leggiRotta(link.hash))]!));
 }
 
-async function vista(rotta: Rotta): Promise<HTMLElement> {
+async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
+  const ridisegna = () => void mostra();
   switch (rotta.nome) {
     case 'prove':
       return prove();
@@ -32,22 +36,30 @@ async function vista(rotta: Rotta): Promise<HTMLElement> {
     case 'esporta':
       return segnaposto(rotta.nome);
     case 'piante':
-      return elencoPiante(await database);
+      return elencoPiante(await database, segnale);
     case 'importa':
       return importa(await database);
     case 'pianta-nuova':
       return moduloPianta(await database);
     case 'pianta':
-      return schedaPianta(await database, rotta.id, () => void mostra());
+      return schedaPianta(await database, rotta.id, ridisegna, segnale);
     case 'pianta-modifica':
       return moduloPianta(await database, rotta.id);
+    case 'pianta-foto':
+      return lineaDelTempo(await database, rotta.id, ridisegna, segnale);
+    case 'pianta-fotocamera':
+      return fotocamera(await database, rotta.id, segnale);
+    case 'pianta-confronto':
+      return confronto(await database, rotta.id, segnale);
   }
 }
 
-let giro = 0;
+// Alla schermata successiva si annulla: spegne la fotocamera e libera le immagini.
+let corrente: AbortController | undefined;
 
 async function mostra(): Promise<void> {
-  const mio = ++giro;
+  corrente?.abort();
+  const { signal } = (corrente = new AbortController());
   const rotta = leggiRotta(location.hash);
   for (const link of document.querySelectorAll<HTMLAnchorElement>('.barra a')) {
     if (sezioneDi(leggiRotta(link.hash)) === sezioneDi(rotta)) {
@@ -56,7 +68,7 @@ async function mostra(): Promise<void> {
   }
   let nodo: HTMLElement;
   try {
-    nodo = await vista(rotta);
+    nodo = await vista(rotta, signal);
   } catch (errore) {
     nodo = el(
       'p',
@@ -65,7 +77,7 @@ async function mostra(): Promise<void> {
     );
   }
   // Se nel frattempo si è cambiata schermata, questo risultato è vecchio.
-  if (mio !== giro) return;
+  if (signal.aborted) return;
   schermata.replaceChildren(nodo);
   scrollTo(0, 0);
 }

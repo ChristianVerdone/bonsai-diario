@@ -3,6 +3,7 @@ import type { FileDati } from '../db/tipi';
 import { validaDati } from '../import/dati';
 import { chiedi } from '../ui/conferma';
 import { el } from '../ui/dom';
+import { testata } from '../ui/testata';
 
 const NOMI = {
   piante: 'Piante',
@@ -119,6 +120,7 @@ export function importa(db: Database): HTMLElement {
   return el(
     'section',
     {},
+    testata('#/esporta', 'Esporta'),
     el('h1', { textContent: 'Importa' }),
     el('p', {
       textContent:

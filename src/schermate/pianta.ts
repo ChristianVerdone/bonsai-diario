@@ -1,8 +1,17 @@
-import { eliminaPianta, leggiStorico, salvaPianta, type Database } from '../db/database';
+import {
+  eliminaPianta,
+  leggiFoto,
+  leggiStorico,
+  salvaPianta,
+  type Database,
+} from '../db/database';
 import type { Attivita, Priorita } from '../db/tipi';
 import { chiedi } from '../ui/conferma';
 import { formattaData, formattaFinestra } from '../ui/date';
 import { el } from '../ui/dom';
+import { riquadroFoto } from '../ui/foto';
+import { icona, type Icona } from '../ui/icone';
+import { testata } from '../ui/testata';
 
 const PRIORITA: Record<Priorita, string> = {
   1: 'salute',
@@ -62,12 +71,21 @@ export async function schedaPianta(
   db: Database,
   id: string,
   ridisegna: () => void,
+  segnale: AbortSignal,
 ): Promise<HTMLElement> {
   const pianta = await db.get('piante', id);
   if (!pianta) {
-    return el('section', {}, el('h1', { textContent: 'Pianta non trovata' }));
+    return el(
+      'section',
+      {},
+      testata('#/piante', 'Piante'),
+      el('h1', { textContent: 'Pianta non trovata' }),
+    );
   }
-  const { attivita, interventi, misure } = await leggiStorico(db, id);
+  const [{ attivita, interventi, misure }, foto] = await Promise.all([
+    leggiStorico(db, id),
+    leggiFoto(db, id),
+  ]);
 
   const archivia = async (archiviata: boolean) => {
     await salvaPianta(db, { ...pianta, archiviata }, id);
@@ -90,21 +108,35 @@ export async function schedaPianta(
     }
   };
 
+  const azione = (parte: string, nome: Icona, etichetta: string, classe: string) =>
+    el(
+      'a',
+      { href: `#/piante/${id}/${parte}`, className: `pulsante ${classe}` },
+      icona(nome),
+      etichetta,
+    );
+
   const cura = Object.entries(pianta.cura ?? {});
+  const sottotitolo = [pianta.specie, pianta.stile].filter(Boolean).join(' · ');
 
   return el(
     'section',
-    {},
-    el('a', { href: '#/piante', className: 'link', textContent: '‹ Piante' }),
+    { className: 'scheda-pianta' },
+    testata(
+      '#/piante',
+      'Piante',
+      el('a', {
+        href: `#/piante/${id}/modifica`,
+        className: 'link',
+        textContent: 'Modifica',
+      }),
+    ),
+    riquadroFoto(foto[0]?.blob, segnale, 'copertina'),
     el('h1', { textContent: pianta.nome }),
+    ...(sottotitolo ? [el('p', { className: 'tenue', textContent: sottotitolo })] : []),
     ...(pianta.archiviata
       ? [el('p', { className: 'avviso', textContent: 'Archiviata' })]
       : []),
-    el('a', {
-      href: `#/piante/${id}/modifica`,
-      className: 'pulsante',
-      textContent: 'Modifica',
-    }),
     sezione(
       'Dati',
       true,
@@ -173,5 +205,14 @@ export async function schedaPianta(
       textContent: 'Elimina',
       onclick: () => void elimina(),
     }),
+    el(
+      'div',
+      { className: 'azioni-fisse' },
+      azione('fotocamera', 'fotocamera', 'Foto di controllo', 'principale'),
+      azione('foto', 'foto', `Foto (${foto.length})`, 'secondario'),
+      ...(foto.length >= 2
+        ? [azione('confronto', 'confronta', 'Confronta', 'secondario')]
+        : []),
+    ),
   );
 }
