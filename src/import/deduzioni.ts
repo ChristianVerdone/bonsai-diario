@@ -32,7 +32,7 @@ export function deduciPriorita(tipo: TipoIntervento, testo: string): Priorita {
   if (tipo === 'rinvaso') return 2;
   // Una protezione citata di passaggio non rende urgente un lavoro di struttura.
   if (tipo !== 'altro') return 3;
-  return /\b(riparo|protezione|protegg|ombra)/i.test(testo) ? 1 : 3;
+  return /\b(riparo|protezione|protegg|ombra|in casa|gelo)/i.test(testo) ? 1 : 3;
 }
 
 const GRUPPI_PER_SPECIE: [RegExp, Gruppo][] = [

@@ -18,6 +18,7 @@ describe('deduciTipo', () => {
 describe('deduciPriorita', () => {
   it('mette la salute prima di tutto e i rinvasi subito dopo', () => {
     expect(deduciPriorita('altro', 'Un po’ d’ombra nelle ore calde')).toBe(1);
+    expect(deduciPriorita('altro', 'In casa vicino alla finestra')).toBe(1);
     expect(deduciPriorita('rinvaso', 'Rinvaso')).toBe(2);
     expect(deduciPriorita('filatura', 'Filatura. Proteggere il vaso.')).toBe(3);
   });

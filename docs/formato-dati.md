@@ -61,5 +61,5 @@ tabella finiscono in `daRivedere` e nelle note della pianta.
 ## Tipo e priorità delle attività importate
 
 Il tipo viene dalla prima parola chiave nel testo (le frasi che iniziano con "nessun"
-sono ignorate). Priorità: 2 per i rinvasi, 1 per le attività di solo riparo, protezione
+sono ignorate). Priorità: 2 per i rinvasi, 1 per le attività di solo riparo (anche in casa o dal gelo), protezione
 o ombra (tipo "altro"), 3 per il resto.
