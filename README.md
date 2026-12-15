@@ -30,8 +30,24 @@ telefono e aperto da **Esporta → Importa dati**, nell'app installata. Formato 
 Dalla scheda di una pianta, **Foto di controllo** apre la fotocamera con la foto di riferimento
 in trasparenza; se la fotocamera dal vivo non va, restano quella di iPhone e la galleria. Le
 foto si salvano nell'app (lato lungo 2560 px, miniatura 320 px) e si confrontano con un
-cursore. Finché non c'è il backup (Fase 4) sono l'unica copia: quelle scattate nell'app non
-finiscono nella galleria del telefono.
+cursore. Quelle scattate nell'app non finiscono nella galleria del telefono: l'unica copia
+sicura è il backup (vedi sotto).
+
+## Backup e ripristino
+
+**Esporta → Prepara backup** crea `bonsai-backup-AAAA-MM-GG.zip`: `dati.json` con tutti i
+record, più le foto originali e le miniature. Si salva con **Condividi o salva in File**
+(meglio su iCloud Drive) o con **Scarica**; l'avviso in Oggi ricorda il backup dopo 30 giorni.
+Una foto illeggibile viene saltata e segnalata, senza bloccare il backup.
+
+**Ripristina** legge lo stesso file e mostra un'anteprima prima di scrivere:
+
+- **Unisci**: per ogni record vince quello modificato più di recente (confronto per id).
+  Quello che hai cancellato dopo il backup torna.
+- **Sostituisci tutto**: il telefono avrà solo ciò che c'è nel backup.
+
+Un backup di una versione più vecchia dello schema viene portato alla versione attuale; uno di
+una versione più recente viene rifiutato. Formato in [docs/formato-dati.md](docs/formato-dati.md).
 
 ## Oggi e diario
 

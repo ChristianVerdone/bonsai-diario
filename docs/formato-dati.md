@@ -2,8 +2,7 @@
 
 ## `dati.json`
 
-Usato dall'import iniziale; il backup (Fase 4) e il report (Fase 5) riusano lo stesso
-involucro.
+Usato dall'import iniziale e dal backup; il report (Fase 5) riusa lo stesso involucro.
 
 ```json
 {
@@ -20,7 +19,32 @@ involucro.
 }
 ```
 
-I campi dei record sono in `src/db/tipi.ts`.
+I campi dei record sono in `src/db/tipi.ts`. `foto` può mancare (vale `[]`): nel backup elenca
+le foto senza i byte (`id` solo lettere, numeri, `_` e `-`).
+
+## Backup (`bonsai-backup-AAAA-MM-GG.zip`)
+
+```
+dati.json              (primo, compresso)
+foto/<id>.jpg          (originale, lato lungo 2560 px)
+miniature/<id>.jpg     (miniatura, 320 px)
+```
+
+- `dati.json` ha l'involucro qui sopra con `foto` compilato e `impostazioni.ultimoBackup`
+  uguale alla data del backup.
+- Una foto in `dati.json` senza i due file nello ZIP non si ripristina (l'anteprima la conta).
+- `schemaVersione` più alta di quella dell'app: il file viene rifiutato. Più bassa: si applica
+  la catena di migrazioni (`MIGRAZIONI_DATI` in `src/import/dati.ts`, oggi vuota).
+
+## Ripristino
+
+- **Unisci**: confronto per `id`; vince il `modificatoIl` più recente, a parità resta il
+  telefono. Una pianta con lo stesso `slug` ma un altro id si collega a quella esistente. Le
+  impostazioni del telefono restano.
+- **Sostituisci tutto**: cancella piante, diario, attività, misure e impostazioni e le foto non
+  presenti nel backup; poi carica il file.
+- Dopo il ripristino i collegamenti si riparano: foto, attività o interventi che non esistono
+  più vengono tolti da `fotoIds`, `attivitaId`, `interventoId` e `fotoRiferimentoId`.
 
 ## Import nell'app
 

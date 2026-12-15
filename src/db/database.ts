@@ -170,6 +170,17 @@ export async function leggiImpostazioni(db: Database): Promise<Impostazioni> {
   return (await db.get('impostazioni', 'generali')) ?? IMPOSTAZIONI_INIZIALI;
 }
 
+/** Cambia solo i campi dati, lasciando gli altri com'erano. */
+export async function aggiornaImpostazioni(
+  db: Database,
+  parziale: Partial<Impostazioni>,
+): Promise<void> {
+  const tx = db.transaction('impostazioni', 'readwrite');
+  const attuali = (await tx.store.get('generali')) ?? IMPOSTAZIONI_INIZIALI;
+  await tx.store.put({ ...attuali, ...parziale }, 'generali');
+  await tx.done;
+}
+
 export type ModoImport = 'aggiungi' | 'sostituisci';
 export type Conteggi = Record<
   'piante' | 'interventi' | 'attivita' | 'misure',

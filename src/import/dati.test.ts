@@ -44,7 +44,54 @@ describe('validaDati', () => {
 
   it('rifiuta file estranei e versioni sconosciute', () => {
     expect(errori('ciao')[0]).toContain('Non è un file');
-    expect(errori(file({ schemaVersione: 9 }))[0]).toContain('non supportata');
+    expect(errori(file({ schemaVersione: 9 }))[0]).toContain('più recente');
+    expect(errori(file({ schemaVersione: 0 }))[0]).toContain('non supportata');
+  });
+
+  it('applica le migrazioni ai file di una versione più vecchia', () => {
+    const migrazioni = {
+      1: (x: Record<string, unknown>) => ({ ...x, schemaVersione: 2, nuovo: true }),
+    };
+    const esito = validaDati(file(), migrazioni, 2);
+    expect(esito.ok && (esito.dati as unknown as { nuovo: boolean }).nuovo).toBe(true);
+  });
+
+  describe('foto', () => {
+    const foto = {
+      ...base,
+      id: 'f1',
+      piantaId: 'p1',
+      data: '2027-03-01',
+      tipo: 'controllo',
+      larghezza: 3,
+      altezza: 4,
+    };
+
+    it('sono facoltative e di default vuote', () => {
+      const esito = validaDati(file());
+      expect(esito.ok && esito.dati.foto).toEqual([]);
+    });
+
+    it('si conservano quando sono valide', () => {
+      const esito = validaDati(file({ foto: [foto] }));
+      expect(esito.ok && esito.dati.foto).toHaveLength(1);
+    });
+
+    it('indicano il campo sbagliato', () => {
+      const esito = errori(
+        file({
+          foto: [
+            { ...foto, tipo: 'strano' },
+            { ...foto, id: '../fuori', piantaId: 'altra', data: 'ieri', larghezza: 0 },
+          ],
+        }),
+      );
+      expect(esito).toContain('foto[0].tipo: valore non valido.');
+      expect(esito).toContain('foto[1].id: valore non valido.');
+      expect(esito).toContain('foto[1].piantaId: la pianta non è nel file.');
+      expect(esito).toContain('foto[1].data: valore non valido.');
+      expect(esito).toContain('foto[1].larghezza: valore non valido.');
+    });
   });
 
   it('indica il campo sbagliato', () => {

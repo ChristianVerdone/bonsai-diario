@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  aggiornaImpostazioni,
   apriDatabase,
   eliminaFoto,
   eliminaPianta,
@@ -205,5 +206,20 @@ describe('piante', () => {
 
     expect(await db.count('piante')).toBe(0);
     expect(await db.getAllKeys('attivita')).toEqual(['a2']);
+  });
+});
+
+describe('impostazioni', () => {
+  it('aggiorna solo i campi indicati, partendo dai valori iniziali', async () => {
+    const db = await apriDatabase('impostazioni-prova');
+
+    await aggiornaImpostazioni(db, { ultimoBackup: '2027-03-12' });
+    await aggiornaImpostazioni(db, { regoleComuni: ['Regola.'] });
+
+    expect(await leggiImpostazioni(db)).toEqual({
+      mesiControllo: [3, 6, 9, 12],
+      regoleComuni: ['Regola.'],
+      ultimoBackup: '2027-03-12',
+    });
   });
 });

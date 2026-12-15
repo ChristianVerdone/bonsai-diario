@@ -9,6 +9,8 @@ const eTesto = (x: unknown): boolean => typeof x === 'string' && x.length > 0;
 const eData = (x: unknown): boolean =>
   typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
 
+const ePositivo = (x: unknown): boolean => typeof x === 'number' && x > 0;
+
 type Controllo = [campo: string, valido: (x: unknown) => boolean];
 
 const COMUNI: Controllo[] = [
@@ -45,25 +47,74 @@ const CAMPI = {
     ['piantaId', eTesto],
     ['data', eData],
   ],
+  // L'id diventa il nome del file nello ZIP: niente percorsi.
+  foto: [
+    ['id', (x) => typeof x === 'string' && /^[\w-]{1,64}$/.test(x)],
+    ['piantaId', eTesto],
+    ['data', eData],
+    ['tipo', (x) => (TIPI_FOTO as unknown[]).includes(x)],
+    ['lato', (x) => x === undefined || (LATI_FOTO as unknown[]).includes(x)],
+    ['larghezza', ePositivo],
+    ['altezza', ePositivo],
+  ],
 } satisfies Record<string, Controllo[]>;
+
+const TIPI_FOTO = ['controllo', 'prima', 'dopo', 'dettaglio', 'problema'];
+const LATI_FOTO = ['fronte', 'retro', 'sinistra', 'destra', 'alto'];
+/** Elenchi che possono mancare nei file più semplici (l'import iniziale non ha foto). */
+const FACOLTATIVI = new Set(['foto']);
+
+export type Migrazioni = Record<number, (x: Oggetto) => Oggetto>;
+/** Una funzione per ogni salto di versione dello schema: la 1 è la prima, non ne servono. */
+export const MIGRAZIONI_DATI: Migrazioni = {};
 
 export type Esito = { ok: true; dati: FileDati } | { ok: false; errori: string[] };
 
-export function validaDati(x: unknown): Esito {
-  if (!eOggetto(x) || x['formato'] !== 'bonsai-dati') {
+export function validaDati(
+  originale: unknown,
+  migrazioni: Migrazioni = MIGRAZIONI_DATI,
+  corrente = VERSIONE_SCHEMA,
+): Esito {
+  if (!eOggetto(originale) || originale['formato'] !== 'bonsai-dati') {
     return { ok: false, errori: ['Non è un file di dati di Bonsai Diario.'] };
   }
-  if (x['schemaVersione'] !== VERSIONE_SCHEMA) {
+  let x: Oggetto = originale;
+  const dichiarata = x['schemaVersione'];
+  if (typeof dichiarata !== 'number' || !Number.isInteger(dichiarata) || dichiarata < 1) {
     return {
       ok: false,
-      errori: [`Versione del file non supportata: ${String(x['schemaVersione'])}.`],
+      errori: [`Versione del file non supportata: ${String(dichiarata)}.`],
     };
+  }
+  let versione: number = dichiarata;
+  if (versione > corrente) {
+    return {
+      ok: false,
+      errori: [
+        `Il file è stato creato da una versione più recente dell’app (${versione}): aggiorna l’app e riprova.`,
+      ],
+    };
+  }
+  while (versione < corrente) {
+    const migra: ((x: Oggetto) => Oggetto) | undefined = migrazioni[versione];
+    if (!migra) {
+      return { ok: false, errori: [`Versione del file non supportata: ${versione}.`] };
+    }
+    x = migra(x);
+    if (x['schemaVersione'] === versione) {
+      return {
+        ok: false,
+        errori: [`Migrazione dalla versione ${versione} non riuscita.`],
+      };
+    }
+    versione = x['schemaVersione'] as number;
   }
 
   const errori: string[] = [];
   const idPiante = new Set<unknown>();
   for (const [elenco, controlli] of Object.entries(CAMPI)) {
     const righe = x[elenco];
+    if (righe === undefined && FACOLTATIVI.has(elenco)) continue;
     if (!Array.isArray(righe)) {
       errori.push(`Manca l'elenco "${elenco}".`);
       continue;
@@ -90,6 +141,10 @@ export function validaDati(x: unknown): Esito {
   if (errori.length) return { ok: false, errori: errori.slice(0, 20) };
   return {
     ok: true,
-    dati: { ...x, daRivedere: x['daRivedere'] ?? [], foto: [] } as unknown as FileDati,
+    dati: {
+      ...x,
+      daRivedere: x['daRivedere'] ?? [],
+      foto: x['foto'] ?? [],
+    } as unknown as FileDati,
   };
 }

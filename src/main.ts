@@ -2,6 +2,7 @@ import './stile.css';
 import { apriDatabase } from './db/database';
 import { dettaglioAttivita, modificaAttivita, nuovaAttivita } from './schermate/attivita';
 import { confronto } from './schermate/confronto';
+import { esporta } from './schermate/esporta';
 import { fotocamera } from './schermate/fotocamera';
 import { importa } from './schermate/importa';
 import {
@@ -16,7 +17,6 @@ import { oggi } from './schermate/oggi';
 import { schedaPianta } from './schermate/pianta';
 import { elencoPiante } from './schermate/piante';
 import { prove } from './schermate/prove';
-import { segnaposto } from './schermate/segnaposto';
 import { el } from './ui/dom';
 import { icona, type Icona } from './ui/icone';
 import { leggiRotta, sezioneDi, type Rotta } from './ui/rotte';
@@ -51,7 +51,7 @@ async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
       daOggi = true;
       return oggi(await database, ridisegna);
     case 'esporta':
-      return segnaposto();
+      return esporta(await database);
     case 'piante':
       return elencoPiante(await database, segnale);
     case 'importa':

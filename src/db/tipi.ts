@@ -99,7 +99,10 @@ export const IMPOSTAZIONI_INIZIALI: Impostazioni = {
   regoleComuni: [],
 };
 
-/** Involucro di `dati.json`: import iniziale ora, backup e report nelle fasi 4 e 5. */
+/** Una foto in `dati.json`: i byte stanno nel file ZIP, in `foto/<id>.jpg` e `miniature/<id>.jpg`. */
+export type FotoInFile = Omit<Foto, 'blob' | 'miniatura'>;
+
+/** Involucro di `dati.json`: import iniziale e backup; il report arriva nella Fase 5. */
 export type FileDati = {
   formato: 'bonsai-dati';
   schemaVersione: number;
@@ -108,7 +111,7 @@ export type FileDati = {
   interventi: Intervento[];
   attivita: Attivita[];
   misure: Misura[];
-  foto: [];
+  foto: FotoInFile[];
   daRivedere: { pianta: string; testo: string }[];
   impostazioni?: Impostazioni;
 };

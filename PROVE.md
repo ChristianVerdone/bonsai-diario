@@ -60,3 +60,30 @@ insieme alla sua voce di diario.
 | Nuova misura con la virgola (es. 12,5) e variazione nella scheda | Superata      |                                                  |
 | Le foto di controllo dovute portano alla fotocamera giusta       | Superata      |                                                  |
 | Diario, misure e foto restano dopo aver chiuso e riaperto l’app  | Superata      |                                                  |
+
+## Fase 4
+
+Versione 0.5.0: backup completo (ZIP con dati e foto originali) e ripristino. È il
+"Fatto quando" della fase, e il rischio più serio dell'app: **le foto sono sul telefono e
+da nessun'altra parte finché non fai un backup e lo salvi fuori dall'app**.
+
+| Prova                                                                             | Esito         | Note                                                      |
+| --------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------- |
+| La versione 0.5.0 compare in fondo a Oggi                                         | Da confermare | Chiudere e riaprire l’app                                 |
+| In Oggi compare l’avviso "Non hai ancora fatto nessun backup"                     | Da confermare | Sparisce dopo il primo backup salvato                     |
+| Esporta → Prepara backup mostra nome, numero di foto e dimensione                 | Da confermare |                                                           |
+| Condividi o salva in File: il file `bonsai-backup-AAAA-MM-GG.zip` finisce in File | Da confermare | Meglio su iCloud Drive; poi "Ultimo backup" diventa oggi  |
+| Ripristina: scegliendo il file si vede l’anteprima con i numeri giusti            | Da confermare | Piante, diario, attività, misure e foto devono coincidere |
+| Ripristina → Unisci con il file appena fatto non cambia nulla                     | Da confermare | Tutto "Uguali"                                            |
+| **Prova di ripristino vera** (vedi sotto)                                         | Da confermare | È il "Fatto quando" della fase                            |
+
+### Prova di ripristino, in questo ordine
+
+1. Fai il backup e salvalo in **File**; meglio una seconda copia altrove (iCloud Drive, Mac).
+2. Esporta → Ripristina, scegli quel file e controlla che l’anteprima corrisponda a quello
+   che hai nell’app (numero di piante, foto, voci di diario). Poi non confermare.
+3. **Solo dopo**: cancella l’app dalla schermata Home, reinstalla da Safari ("Aggiungi alla
+   schermata Home"), apri Esporta → Ripristina, scegli il file e **Sostituisci tutto**.
+4. Controlla che piante, foto, diario e misure ci siano tutte e che le foto si aprano.
+
+Se qualcosa non torna, non toccare altro e dimmi cosa vedi: il file di backup resta valido.

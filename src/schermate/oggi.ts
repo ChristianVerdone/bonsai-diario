@@ -2,6 +2,7 @@
 import { leggiImpostazioni, type Database } from '../db/database';
 import type { Attivita } from '../db/tipi';
 import { agenda, fotoDovute } from '../diario/agenda';
+import { statoBackup } from '../export/promemoria';
 import { dataLocale } from '../foto/linea';
 import { formattaData, formattaFinestra } from '../ui/date';
 import { eInstallata, eIphone } from '../ui/dispositivo';
@@ -119,6 +120,24 @@ export async function oggi(db: Database, ridisegna: () => void): Promise<HTMLEle
         { className: 'avviso' },
         'Installa l’app prima di usarla: tocca Condividi, poi “Aggiungi alla schermata Home”. ' +
           'I dati inseriti in Safari non passano all’app installata e Safari può cancellarli.',
+      ),
+    );
+  }
+
+  const backup = statoBackup(
+    impostazioni.ultimoBackup,
+    data,
+    piante.length > 0 || foto.length > 0,
+  );
+  if (backup.tipo === 'mai' || backup.tipo === 'vecchio') {
+    sezione.append(
+      el(
+        'p',
+        { className: 'avviso' },
+        backup.tipo === 'mai'
+          ? 'Non hai ancora fatto nessun backup: le foto stanno solo su questo telefono. '
+          : `L’ultimo backup risale a ${backup.giorni} giorni fa. `,
+        el('a', { href: '#/esporta', className: 'link', textContent: 'Fai il backup' }),
       ),
     );
   }
