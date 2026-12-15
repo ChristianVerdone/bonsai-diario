@@ -31,32 +31,32 @@ versione 0.1.0.
 
 Versione 0.3.0: nuovo aspetto "Giardino" e foto.
 
-| Prova                                                       | Esito         | Note                                                            |
-| ----------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
-| La versione 0.3.0 compare in Oggi                           | Superata      |                                                                 |
-| Aspetto chiaro e scuro, uso con una mano                    | Superata      | “Molto meglio così”                                             |
-| Fotocamera dal vivo: risoluzione dello scatto               | Superata      | Solo la richiesta di permesso, nessun avviso: almeno 1600 px    |
-| La foto di riferimento si sovrappone e aiuta l'inquadratura | Superata      | Si vede in trasparenza e piace                                  |
-| Foto da "Fotocamera di iPhone" e dalla galleria, dritte     | Da confermare |                                                                 |
-| Due foto di controllo confrontate con il cursore            | Superata      | È il "Fatto quando" della fase                                  |
-| Le foto restano dopo aver chiuso e riaperto l'app           | Superata      |                                                                 |
-| Modificare i dettagli di una foto                           | Superata      | Fallita nella 0.3.0 (WebKit, bug 235687), superata con la 0.3.1 |
+| Prova                                                       | Esito    | Note                                                            |
+| ----------------------------------------------------------- | -------- | --------------------------------------------------------------- |
+| La versione 0.3.0 compare in Oggi                           | Superata |                                                                 |
+| Aspetto chiaro e scuro, uso con una mano                    | Superata | “Molto meglio così”                                             |
+| Fotocamera dal vivo: risoluzione dello scatto               | Superata | Solo la richiesta di permesso, nessun avviso: almeno 1600 px    |
+| La foto di riferimento si sovrappone e aiuta l'inquadratura | Superata | Si vede in trasparenza e piace                                  |
+| Foto da "Fotocamera di iPhone" e dalla galleria, dritte     | Superata |                                                                 |
+| Due foto di controllo confrontate con il cursore            | Superata | È il "Fatto quando" della fase                                  |
+| Le foto restano dopo aver chiuso e riaperto l'app           | Superata |                                                                 |
+| Modificare i dettagli di una foto                           | Superata | Fallita nella 0.3.0 (WebKit, bug 235687), superata con la 0.3.1 |
 
 ## Fase 3
 
-Versione 0.4.0: interventi, misure, attività e schermata Oggi. La prima finestra delle schede
+Provata sull’iPhone il 15/12/2026: l’utente conferma che tutto funziona. Versione 0.4.0: interventi, misure, attività e schermata Oggi. La prima finestra delle schede
 si apre il 20/02/2027: per provare subito si usa un’attività creata a mano, da eliminare dopo
 insieme alla sua voce di diario.
 
-| Prova                                                            | Esito         | Note                      |
-| ---------------------------------------------------------------- | ------------- | ------------------------- |
-| La versione 0.4.0 compare in fondo a Oggi                        | Da confermare | Chiudere e riaprire l’app |
-| Un’attività creata a mano (finestra da oggi) compare in Oggi     | Da confermare |                           |
-| Un’attività importata compare in Oggi nella sua finestra         | Da confermare | Possibile dal 21/01/2027  |
-| Fatta: il modulo arriva compilato                                | Da confermare |                           |
-| Con Scatta e Dalla galleria le foto si allegano, e sono dritte   | Da confermare |                           |
-| La voce compare nel diario della pianta con le foto              | Da confermare | È il “Fatto quando”       |
-| Rimanda e Salta spostano o tolgono l’attività da Oggi            | Da confermare |                           |
-| Nuova misura con la virgola (es. 12,5) e variazione nella scheda | Da confermare |                           |
-| Le foto di controllo dovute portano alla fotocamera giusta       | Da confermare |                           |
-| Diario, misure e foto restano dopo aver chiuso e riaperto l’app  | Da confermare |                           |
+| Prova                                                            | Esito         | Note                                             |
+| ---------------------------------------------------------------- | ------------- | ------------------------------------------------ |
+| La versione 0.4.0 compare in fondo a Oggi                        | Superata      | Chiudere e riaprire l’app                        |
+| Un’attività creata a mano (finestra da oggi) compare in Oggi     | Superata      |                                                  |
+| Un’attività importata compare in Oggi nella sua finestra         | Da confermare | Possibile dal 21/01/2027                         |
+| Fatta: il modulo arriva compilato                                | Superata      |                                                  |
+| Con Scatta e Dalla galleria le foto si allegano, e sono dritte   | Superata      | Anche le foto da Fotocamera di iPhone e galleria |
+| La voce compare nel diario della pianta con le foto              | Superata      | È il “Fatto quando”                              |
+| Rimanda e Salta spostano o tolgono l’attività da Oggi            | Superata      |                                                  |
+| Nuova misura con la virgola (es. 12,5) e variazione nella scheda | Superata      |                                                  |
+| Le foto di controllo dovute portano alla fotocamera giusta       | Superata      |                                                  |
+| Diario, misure e foto restano dopo aver chiuso e riaperto l’app  | Superata      |                                                  |
