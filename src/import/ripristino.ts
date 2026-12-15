@@ -1,14 +1,17 @@
 // Ripristino da backup (§7): anteprima, unione per id o sostituzione, collegamenti riparati.
-import { strFromU8, Unzip, UnzipInflate, type UnzipFile } from 'fflate';
+import { strFromU8 } from 'fflate';
 import type { IDBPTransaction } from 'idb';
 import type { Database, SchemaDb } from '../db/database';
 import { IMPOSTAZIONI_INIZIALI, type FileDati, type FotoInFile } from '../db/tipi';
 import { validaDati } from './dati';
+import { byteVoce, elencaVoci, type VoceZip } from './zip';
 
 export type Letto = {
   dati: FileDati;
   /** Le foto di cui lo ZIP ha sia l'originale sia la miniatura. */
   presenti: Set<string>;
+  /** Dove stanno, nello ZIP, le immagini delle foto presenti. */
+  immagini: Map<string, { foto: VoceZip; miniature: VoceZip }>;
 };
 export type EsitoLettura = { ok: true; backup: Letto } | { ok: false; errori: string[] };
 export type ModoRipristino = 'unisci' | 'sostituisci';
@@ -26,80 +29,49 @@ export type Anteprima = {
 
 const VOCE_FOTO = /^(foto|miniature)\/([\w-]+)\.jpg$/;
 
-/** Scorre lo ZIP a pezzi: in memoria resta una foto per volta, non l'intero file. */
-async function scorri(
-  file: Blob,
-  aVoce: (voce: UnzipFile) => void,
-  dopoPezzo?: () => Promise<void>,
-): Promise<void> {
-  const unzip = new Unzip();
-  unzip.register(UnzipInflate);
-  unzip.onfile = aVoce;
-  const lettore = file.stream().getReader();
-  for (;;) {
-    const { done, value } = await lettore.read();
-    unzip.push(done ? new Uint8Array(0) : value, done);
-    await dopoPezzo?.();
-    if (done) break;
-  }
-}
-
-/** Legge dati.json e controlla quali foto sono presenti, senza tenere i byte delle foto. */
+/** Legge dati.json e controlla quali foto sono presenti, senza leggere i byte delle foto. */
 export async function leggiBackup(file: Blob): Promise<EsitoLettura> {
-  const json: Uint8Array[] = [];
-  const meta = new Map<string, Set<string>>();
-  let guasto = false;
-  let trovato = false;
+  let voci: VoceZip[];
   try {
-    await scorri(file, (voce) => {
-      const foto = VOCE_FOTO.exec(voce.name);
-      if (voce.name !== 'dati.json' && !foto) return;
-      trovato ||= voce.name === 'dati.json';
-      voce.ondata = (errore, pezzo, fine) => {
-        if (errore) guasto = true;
-        else if (voce.name === 'dati.json') json.push(pezzo);
-        else if (fine) {
-          const id = foto![2]!;
-          meta.set(id, (meta.get(id) ?? new Set()).add(foto![1]!));
-        }
-      };
-      voce.start();
-    });
+    voci = await elencaVoci(file);
   } catch {
     return { ok: false, errori: ['Il file non è un backup di Bonsai Diario leggibile.'] };
   }
-  if (!trovato) {
+  const voceDati = voci.find((v) => v.nome === 'dati.json');
+  if (!voceDati) {
     return {
       ok: false,
       errori: ['Il file non è un backup di Bonsai Diario (manca dati.json).'],
     };
   }
-  if (guasto) return { ok: false, errori: ['Il backup è danneggiato.'] };
 
   let letto: unknown;
   try {
-    letto = JSON.parse(strFromU8(concatena(json)));
+    letto = JSON.parse(strFromU8(await byteVoce(file, voceDati)));
   } catch {
     return { ok: false, errori: ['Il file dati.json del backup non è leggibile.'] };
   }
   const esito = validaDati(letto);
   if (!esito.ok) return esito;
-  const presenti = new Set(
-    esito.dati.foto
-      .map((f) => f.id)
-      .filter((id) => meta.get(id)?.has('foto') && meta.get(id)?.has('miniature')),
-  );
-  return { ok: true, backup: { dati: esito.dati, presenti } };
-}
 
-function concatena(pezzi: Uint8Array[]): Uint8Array {
-  const tutto = new Uint8Array(pezzi.reduce((n, p) => n + p.length, 0));
-  let da = 0;
-  for (const pezzo of pezzi) {
-    tutto.set(pezzo, da);
-    da += pezzo.length;
+  const perId = new Map<string, { foto?: VoceZip; miniature?: VoceZip }>();
+  for (const voce of voci) {
+    const corrisponde = VOCE_FOTO.exec(voce.nome);
+    if (!corrisponde) continue;
+    const id = corrisponde[2]!;
+    perId.set(id, { ...perId.get(id), [corrisponde[1]!]: voce });
   }
-  return tutto;
+  const immagini = new Map<string, { foto: VoceZip; miniature: VoceZip }>();
+  for (const { id } of esito.dati.foto) {
+    const trovate = perId.get(id);
+    if (trovate?.foto && trovate.miniature) {
+      immagini.set(id, { foto: trovate.foto, miniature: trovate.miniature });
+    }
+  }
+  return {
+    ok: true,
+    backup: { dati: esito.dati, presenti: new Set(immagini.keys()), immagini },
+  };
 }
 
 type Decisione = 'nuovo' | 'aggiornato' | 'invariato';
@@ -109,6 +81,8 @@ type Piano = {
   /** Id di una pianta del file → id della pianta che sul telefono ha lo stesso nome breve. */
   rimappa: Map<string, string>;
   restaurabili: FotoInFile[];
+  /** Le foto che il telefono aveva già prima del ripristino. */
+  fotoLocali: Set<string>;
 };
 
 async function pianifica(
@@ -183,7 +157,13 @@ async function pianifica(
       ELENCHI.map((nome) => [nome, locali[nome].size]),
     ) as Record<Elenco, number>;
   }
-  return { anteprima, azioni, rimappa, restaurabili };
+  return {
+    anteprima,
+    azioni,
+    rimappa,
+    restaurabili,
+    fotoLocali: new Set(locali.foto.keys()),
+  };
 }
 
 export async function anteprimaRipristino(
@@ -245,7 +225,11 @@ export async function ripristina(
   avanzamento?: (fatte: number, totale: number) => void,
 ): Promise<Anteprima> {
   const { dati } = letto;
-  const { anteprima, azioni, rimappa, restaurabili } = await pianifica(db, letto, modo);
+  const { anteprima, azioni, rimappa, restaurabili, fotoLocali } = await pianifica(
+    db,
+    letto,
+    modo,
+  );
   const piantaDi = (id: string) => rimappa.get(id) ?? id;
   const daScrivere = new Map(
     restaurabili
@@ -255,7 +239,16 @@ export async function ripristina(
   const aggiunte: string[] = [];
 
   try {
-    await scriviFoto(db, file, daScrivere, piantaDi, aggiunte, azioni.foto, avanzamento);
+    await scriviFoto(
+      db,
+      file,
+      letto,
+      daScrivere,
+      piantaDi,
+      aggiunte,
+      fotoLocali,
+      avanzamento,
+    );
 
     const tx = db.transaction(
       ['piante', 'foto', 'interventi', 'attivita', 'misure', 'impostazioni'],
@@ -315,60 +308,33 @@ export async function ripristina(
   return anteprima;
 }
 
-type PezziFoto = { foto?: Blob; miniature?: Blob };
-
 async function scriviFoto(
   db: Database,
   file: Blob,
+  { immagini }: Letto,
   daScrivere: Map<string, FotoInFile>,
   piantaDi: (id: string) => string,
   aggiunte: string[],
-  azioni: Map<string, Decisione>,
+  fotoLocali: Set<string>,
   avanzamento?: (fatte: number, totale: number) => void,
 ): Promise<void> {
-  const pezzi = new Map<string, PezziFoto>();
-  const pronte: string[] = [];
   let fatte = 0;
   avanzamento?.(0, daScrivere.size);
-
-  await scorri(
-    file,
-    (voce) => {
-      const corrisponde = VOCE_FOTO.exec(voce.name);
-      const id = corrisponde?.[2];
-      const serve = !!id && daScrivere.has(id);
-      const parti: Uint8Array[] = [];
-      voce.ondata = (errore, pezzo, fine) => {
-        if (errore) throw errore;
-        if (!serve) return;
-        parti.push(pezzo);
-        if (fine) {
-          // Una copia dei byte: il Blob nasce dallo ZIP, non dal database.
-          const attuale = pezzi.get(id) ?? {};
-          attuale[corrisponde![1] as keyof PezziFoto] = new Blob(parti as BlobPart[], {
-            type: 'image/jpeg',
-          });
-          pezzi.set(id, attuale);
-          if (attuale.foto && attuale.miniature) pronte.push(id);
-        }
-      };
-      voce.start();
-    },
-    async () => {
-      while (pronte.length) {
-        const id = pronte.shift()!;
-        const { foto, miniature } = pezzi.get(id)!;
-        pezzi.delete(id);
-        const record = daScrivere.get(id)!;
-        if (azioni.get(id) === 'nuovo') aggiunte.push(id);
-        await db.put('foto', {
-          ...record,
-          piantaId: piantaDi(record.piantaId),
-          blob: foto!,
-          miniatura: miniature!,
-        });
-        avanzamento?.(++fatte, daScrivere.size);
-      }
-    },
-  );
+  for (const [id, record] of daScrivere) {
+    const voci = immagini.get(id)!;
+    // I byte arrivano dallo ZIP, non dal database: sono una copia nuova.
+    const blob = new Blob([await byteVoce(file, voci.foto)], { type: 'image/jpeg' });
+    const miniatura = new Blob([await byteVoce(file, voci.miniature)], {
+      type: 'image/jpeg',
+    });
+    // Si toglie, in caso di errore, solo ciò che prima non c'era.
+    if (!fotoLocali.has(id)) aggiunte.push(id);
+    await db.put('foto', {
+      ...record,
+      piantaId: piantaDi(record.piantaId),
+      blob,
+      miniatura,
+    });
+    avanzamento?.(++fatte, daScrivere.size);
+  }
 }

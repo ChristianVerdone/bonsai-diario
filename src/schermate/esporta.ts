@@ -176,7 +176,9 @@ export function esporta(db: Database): HTMLElement {
         if (totale) stato.textContent = `Foto ${fatte} di ${totale}…`;
       });
     } catch (e) {
-      return errore(`${messaggioErrore(e)} I dati del telefono non sono stati toccati.`);
+      return errore(
+        `${messaggioErrore(e)} Piante, diario e misure del telefono sono rimasti come prima.`,
+      );
     }
     zonaRipristino.replaceChildren(
       el('p', { textContent: 'Ripristino completato.' }),

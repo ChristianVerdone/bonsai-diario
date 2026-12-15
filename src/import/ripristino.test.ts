@@ -139,6 +139,81 @@ describe('leggiBackup', () => {
   });
 });
 
+describe('byte che somigliano a un ZIP', () => {
+  // Le foto vere sono quasi casuali: possono contenere le sequenze di un ZIP.
+  const insidioso = (n: number) =>
+    new Blob(
+      [
+        new Uint8Array([
+          0xff,
+          0xd8,
+          0x50,
+          0x4b,
+          0x07,
+          0x08,
+          0x50,
+          0x4b,
+          0x03,
+          0x04,
+          0x50,
+          0x4b,
+          0x01,
+          0x02,
+          0x50,
+          0x4b,
+          0x05,
+          0x06,
+          n,
+          0xff,
+          0xd9,
+        ]),
+      ],
+      { type: 'image/jpeg' },
+    );
+
+  it('le foto tornano identiche', async () => {
+    const d = await nuovoDb();
+    const pianta = await salvaPianta(d, {
+      slug: 'insidia',
+      nome: 'Insidia',
+      specie: '',
+      gruppo: 'conifera',
+      archiviata: false,
+    });
+    for (const id of ['x1', 'x2', 'x3']) {
+      await salvaFoto(
+        d,
+        {
+          blob: insidioso(1),
+          miniatura: insidioso(2),
+          larghezza: 3,
+          altezza: 4,
+          piantaId: pianta.id,
+          data: '2027-03-01',
+          tipo: 'controllo',
+        },
+        id,
+      );
+    }
+    const file = await backupDi(d);
+    const altro = await nuovoDb();
+
+    const letto = await leggi(file);
+    expect([...letto.presenti].sort()).toEqual(['x1', 'x2', 'x3']);
+    await ripristina(altro, file, letto, 'sostituisci');
+
+    for (const id of ['x1', 'x2', 'x3']) {
+      const f = (await altro.get('foto', id))!;
+      expect(new Uint8Array(await f.blob.arrayBuffer())).toEqual(
+        new Uint8Array(await insidioso(1).arrayBuffer()),
+      );
+      expect(new Uint8Array(await f.miniatura.arrayBuffer())).toEqual(
+        new Uint8Array(await insidioso(2).arrayBuffer()),
+      );
+    }
+  });
+});
+
 describe('ripristina in un database vuoto', () => {
   it.each<ModoRipristino>(['sostituisci', 'unisci'])(
     'con "%s" rimette tutto',
@@ -210,6 +285,21 @@ describe('ripristina in un database vuoto', () => {
 
     expect(await altro.count('foto')).toBe(0);
     expect(await altro.count('piante')).toBe(0);
+  });
+});
+
+describe('un ripristino che fallisce', () => {
+  it('non toglie le foto che il telefono aveva già', async () => {
+    const file = await backupDi(db);
+    const altro = await nuovoDb();
+    await ripristinaIn(altro, file, 'sostituisci');
+    const letto = await leggi(file);
+    letto.dati.misure = [{} as never];
+
+    await expect(ripristina(altro, file, letto, 'sostituisci')).rejects.toBeDefined();
+
+    expect((await altro.getAllKeys('foto')).sort()).toEqual(['f1', 'f2']);
+    expect(await altro.count('piante')).toBe(1);
   });
 });
 

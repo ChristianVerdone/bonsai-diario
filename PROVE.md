@@ -84,6 +84,9 @@ da nessun'altra parte finché non fai un backup e lo salvi fuori dall'app**.
    che hai nell’app (numero di piante, foto, voci di diario). Poi non confermare.
 3. **Solo dopo**: cancella l’app dalla schermata Home, reinstalla da Safari ("Aggiungi alla
    schermata Home"), apri Esporta → Ripristina, scegli il file e **Sostituisci tutto**.
-4. Controlla che piante, foto, diario e misure ci siano tutte e che le foto si aprano.
+4. Controlla che piante, foto, diario e misure ci siano tutte. Apri alcune foto a tutto
+   schermo e guarda il bordo in basso: una foto danneggiata avrebbe la parte bassa grigia.
+5. Se durante "Prepara backup" l’app si ricarica da sola, segnalalo: vuol dire che con
+   molte foto la memoria dell’iPhone non basta.
 
 Se qualcosa non torna, non toccare altro e dimmi cosa vedi: il file di backup resta valido.
