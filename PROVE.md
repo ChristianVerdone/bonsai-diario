@@ -93,17 +93,17 @@ Se qualcosa non torna, non toccare altro e dimmi cosa vedi: il file di backup re
 
 ## Fase 5
 
-Versione 0.6.0: report per Claude (ZIP con schede e foto ridotte) e import di `piano.json`.
+Provata sull’iPhone e confermata dall’utente: tutto funziona. Versione 0.6.0: report per Claude (ZIP con schede e foto ridotte) e import di `piano.json`.
 
-| Prova                                                                        | Esito         | Note                                     |
-| ---------------------------------------------------------------------------- | ------------- | ---------------------------------------- |
-| La versione 0.6.0 compare in fondo a Oggi                                    | Da confermare | Chiudere e riaprire l’app                |
-| Esporta → Report per Claude mostra numero di foto e dimensione stimata       | Da confermare |                                          |
-| Prepara report, poi Condividi: lo ZIP arriva in File o nell’app Claude       | Da confermare |                                          |
-| Caricato in chat, Claude legge schede e foto                                 | Da confermare | Chiedigli di descrivere una foto precisa |
-| Claude restituisce `piano.json` e l’app lo importa senza errori              | Da confermare | È il "Fatto quando" della fase           |
-| Le attività importate compaiono nelle piante giuste                          | Da confermare |                                          |
-| Importare di nuovo lo stesso piano segnala ogni voce come possibile doppione | Da confermare | Con "Salta" non cambia nulla             |
+| Prova                                                                        | Esito    | Note                                     |
+| ---------------------------------------------------------------------------- | -------- | ---------------------------------------- |
+| La versione 0.6.0 compare in fondo a Oggi                                    | Superata | Chiudere e riaprire l’app                |
+| Esporta → Report per Claude mostra numero di foto e dimensione stimata       | Superata |                                          |
+| Prepara report, poi Condividi: lo ZIP arriva in File o nell’app Claude       | Superata |                                          |
+| Caricato in chat, Claude legge schede e foto                                 | Superata | Chiedigli di descrivere una foto precisa |
+| Claude restituisce `piano.json` e l’app lo importa senza errori              | Superata | È il "Fatto quando" della fase           |
+| Le attività importate compaiono nelle piante giuste                          | Superata |                                          |
+| Importare di nuovo lo stesso piano segnala ogni voce come possibile doppione | Superata | Con "Salta" non cambia nulla             |
 
 ### Come fare la prova
 
