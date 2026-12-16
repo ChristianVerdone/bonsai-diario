@@ -15,7 +15,7 @@ export const nomeReport = (oggi: string) => `bonsai-report-${oggi}.zip`;
 export type Periodo = { da: string; a: string };
 export type TipoPeriodo = 'ultimo' | 'anno' | 'intervallo';
 
-/** Senza un report precedente, "dall'ultimo" vale gli ultimi 12 mesi. */
+/** Senza un report di un giorno precedente, "dall'ultimo" vale gli ultimi 12 mesi. */
 export function periodo(
   tipo: TipoPeriodo,
   oggi: string,
@@ -24,7 +24,8 @@ export function periodo(
   a?: string,
 ): Periodo {
   if (tipo === 'intervallo') return { da: da ?? '', a: a || oggi };
-  if (tipo === 'ultimo' && ultimoReport) return { da: ultimoReport, a: oggi };
+  if (tipo === 'ultimo' && ultimoReport && ultimoReport < oggi)
+    return { da: ultimoReport, a: oggi };
   return { da: `${Number(oggi.slice(0, 4)) - 1}${oggi.slice(4)}`, a: oggi };
 }
 

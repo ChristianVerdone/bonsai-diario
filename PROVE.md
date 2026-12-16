@@ -113,3 +113,4 @@ Versione 0.6.0: report per Claude (ZIP con schede e foto ridotte) e import di `p
 4. Salva il `piano.json` in File; se Claude lo scrive solo come testo, copialo.
 5. Nell’app: Esporta → **Importa il piano di Claude**, scegli il file o incolla il testo.
 6. Se l’app mostra errori, copiali a Claude: indicano il campo da correggere.
+7. Se durante "Prepara report" l’app si ricarica da sola, segnalalo.

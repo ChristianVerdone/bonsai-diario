@@ -33,15 +33,16 @@ async function costruisci(db: Database, sezione: HTMLElement): Promise<void> {
   }
   let { ultimoReport } = await leggiImpostazioni(db);
 
+  const etichettaUltimo = () =>
+    !ultimoReport
+      ? 'Dall’ultimo report (mai fatto: 12 mesi)'
+      : ultimoReport < dataLocale()
+        ? `Dall’ultimo report (${formattaData(ultimoReport)})`
+        : 'Dall’ultimo report (fatto oggi: 12 mesi)';
   const tipo = el(
     'select',
     {},
-    el('option', {
-      value: 'ultimo',
-      textContent: ultimoReport
-        ? `Dall’ultimo report (${formattaData(ultimoReport)})`
-        : 'Dall’ultimo report (mai fatto: 12 mesi)',
-    }),
+    el('option', { value: 'ultimo', textContent: etichettaUltimo() }),
     el('option', { value: 'anno', textContent: 'Ultimi 12 mesi' }),
     el('option', { value: 'intervallo', textContent: 'Da… a…' }),
   );
@@ -139,7 +140,7 @@ async function costruisci(db: Database, sezione: HTMLElement): Promise<void> {
       ...consegna(file, 'Report', async () => {
         await aggiornaImpostazioni(db, { ultimoReport: oggi });
         ultimoReport = oggi;
-        tipo.options[0]!.textContent = `Dall’ultimo report (${formattaData(oggi)})`;
+        tipo.options[0]!.textContent = etichettaUltimo();
       }),
       el('p', {
         className: 'tenue',

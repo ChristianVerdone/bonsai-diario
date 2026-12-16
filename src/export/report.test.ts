@@ -42,6 +42,8 @@ describe('periodo', () => {
       a: '2027-03-15',
     });
     expect(periodo('anno', '2027-03-15', '2027-01-10').da).toBe('2026-03-15');
+    // Rifare il report nello stesso giorno non deve dare un file quasi vuoto.
+    expect(periodo('ultimo', '2027-03-15', '2027-03-15').da).toBe('2026-03-15');
   });
 
   it('accetta un intervallo scelto a mano', () => {
