@@ -63,19 +63,19 @@ insieme alla sua voce di diario.
 
 ## Fase 4
 
-Versione 0.5.0: backup completo (ZIP con dati e foto originali) e ripristino. È il
+Provata sull’iPhone il 16/12/2026: l’utente conferma che tutto funziona. Versione 0.5.0: backup completo (ZIP con dati e foto originali) e ripristino. È il
 "Fatto quando" della fase, e il rischio più serio dell'app: **le foto sono sul telefono e
 da nessun'altra parte finché non fai un backup e lo salvi fuori dall'app**.
 
-| Prova                                                                             | Esito         | Note                                                      |
-| --------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------- |
-| La versione 0.5.0 compare in fondo a Oggi                                         | Da confermare | Chiudere e riaprire l’app                                 |
-| In Oggi compare l’avviso "Non hai ancora fatto nessun backup"                     | Da confermare | Sparisce dopo il primo backup salvato                     |
-| Esporta → Prepara backup mostra nome, numero di foto e dimensione                 | Da confermare |                                                           |
-| Condividi o salva in File: il file `bonsai-backup-AAAA-MM-GG.zip` finisce in File | Da confermare | Meglio su iCloud Drive; poi "Ultimo backup" diventa oggi  |
-| Ripristina: scegliendo il file si vede l’anteprima con i numeri giusti            | Da confermare | Piante, diario, attività, misure e foto devono coincidere |
-| Ripristina → Unisci con il file appena fatto non cambia nulla                     | Da confermare | Tutto "Uguali"                                            |
-| **Prova di ripristino vera** (vedi sotto)                                         | Da confermare | È il "Fatto quando" della fase                            |
+| Prova                                                                             | Esito    | Note                                                      |
+| --------------------------------------------------------------------------------- | -------- | --------------------------------------------------------- |
+| La versione 0.5.0 compare in fondo a Oggi                                         | Superata | Chiudere e riaprire l’app                                 |
+| In Oggi compare l’avviso "Non hai ancora fatto nessun backup"                     | Superata | Sparisce dopo il primo backup salvato                     |
+| Esporta → Prepara backup mostra nome, numero di foto e dimensione                 | Superata |                                                           |
+| Condividi o salva in File: il file `bonsai-backup-AAAA-MM-GG.zip` finisce in File | Superata | Meglio su iCloud Drive; poi "Ultimo backup" diventa oggi  |
+| Ripristina: scegliendo il file si vede l’anteprima con i numeri giusti            | Superata | Piante, diario, attività, misure e foto devono coincidere |
+| Ripristina → Unisci con il file appena fatto non cambia nulla                     | Superata | Tutto "Uguali"                                            |
+| **Prova di ripristino vera** (vedi sotto)                                         | Superata | È il "Fatto quando" della fase                            |
 
 ### Prova di ripristino, in questo ordine
 
