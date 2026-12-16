@@ -44,6 +44,16 @@ async function jpeg(
   return { blob, ...misure };
 }
 
+/** Una copia più piccola di una foto già salvata, per il report. */
+export async function riduci(sorgente: Blob, massimo: number, qualita: number) {
+  const bitmap = await createImageBitmap(sorgente);
+  try {
+    return (await jpeg(bitmap, massimo, qualita)).blob;
+  } finally {
+    bitmap.close();
+  }
+}
+
 /** Da un file o da un fotogramma del video alle due immagini da salvare. */
 export async function ridimensiona(sorgente: Blob | HTMLVideoElement): Promise<Immagine> {
   const bitmap = await createImageBitmap(sorgente, { imageOrientation: 'from-image' });

@@ -7,7 +7,8 @@ const GIORNI_ANTICIPO = 30;
 /** Il minimo lasciato per fare un lavoro rimandato oltre la sua scadenza. */
 const GIORNI_MINIMI = 14;
 
-export const daFare = (a: Attivita) => a.stato === 'da-fare' || a.stato === 'rimandata';
+export const daFare = (a: Pick<Attivita, 'stato'>) =>
+  a.stato === 'da-fare' || a.stato === 'rimandata';
 
 export function aggiungiGiorni(data: string, giorni: number): string {
   const [anno, mese, giorno] = data.split('-').map(Number) as [number, number, number];

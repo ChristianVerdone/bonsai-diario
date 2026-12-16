@@ -2,7 +2,7 @@
 
 ## `dati.json`
 
-Usato dall'import iniziale e dal backup; il report (Fase 5) riusa lo stesso involucro.
+Usato dall'import iniziale e dal backup.
 
 ```json
 {
@@ -87,3 +87,39 @@ tabella finiscono in `daRivedere` e nelle note della pianta.
 Il tipo viene dalla prima parola chiave nel testo (le frasi che iniziano con "nessun"
 sono ignorate). Priorità: 2 per i rinvasi, 1 per le attività di solo riparo (anche in casa o dal gelo), protezione
 o ombra (tipo "altro"), 3 per il resto.
+
+## Report (`bonsai-report-AAAA-MM-GG.zip`)
+
+```
+LEGGIMI-CLAUDE.md, riepilogo.md, regole.md, dati.json
+piante/<slug>/report.md
+piante/<slug>/foto/AAAA-MM-GG_<tipo>[_<lato>][_2].jpg   (lato lungo 1600 px)
+```
+
+Il suo `dati.json` ha `formato: "bonsai-report"`, il campo `periodo` e, per ogni foto, il
+campo `file`. Il formato è diverso apposta: un report non si può ripristinare come backup.
+
+## `piano.json` (Claude → app)
+
+```json
+{
+  "formato": "bonsai-piano",
+  "versione": 1,
+  "note": "facoltative",
+  "attivita": [
+    {
+      "pianta": "pianta-di-esempio",
+      "tipo": "potatura",
+      "titolo": "Titolo",
+      "finestraInizio": "2027-03-01",
+      "finestraFine": "2027-03-31",
+      "priorita": 3
+    }
+  ]
+}
+```
+
+- Facoltativi: `dettagli`, `condizione`, `motivo`. `pianta` è lo slug.
+- L'app legge il primo oggetto JSON del testo, quindi accetta anche un blocco di codice.
+- Possibile doppione: attività ancora da fare, stessa pianta e tipo, finestre sovrapposte.
+- Le attività importate hanno `origine: "piano-claude"` e un `pianoId` comune.

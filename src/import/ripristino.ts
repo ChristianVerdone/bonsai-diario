@@ -51,6 +51,12 @@ export async function leggiBackup(file: Blob): Promise<EsitoLettura> {
   } catch {
     return { ok: false, errori: ['Il file dati.json del backup non è leggibile.'] };
   }
+  if ((letto as { formato?: unknown } | null)?.formato === 'bonsai-report') {
+    return {
+      ok: false,
+      errori: ['Questo è un report per Claude, non un backup: non si può ripristinare.'],
+    };
+  }
   const esito = validaDati(letto);
   if (!esito.ok) return esito;
 

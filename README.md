@@ -33,6 +33,18 @@ foto si salvano nell'app (lato lungo 2560 px, miniatura 320 px) e si confrontano
 cursore. Quelle scattate nell'app non finiscono nella galleria del telefono: l'unica copia
 sicura è il backup (vedi sotto).
 
+## Report per Claude e piano
+
+**Esporta → Report per Claude** crea `bonsai-report-AAAA-MM-GG.zip`: istruzioni per Claude,
+riepilogo, regole, `dati.json` del periodo e, per ogni pianta, la scheda e al massimo 12 foto
+ridotte a 1600 px. Si scelgono periodo, piante e domande. Entra anche l'ultima foto di
+controllo precedente al periodo, per avere un confronto. Sopra i 30 MB l'app avvisa.
+
+Claude risponde con un `piano.json`, che si importa da **Esporta → Importa il piano di
+Claude** (file o testo incollato). Prima di scrivere c'è un'anteprima per pianta: ogni
+attività si può escludere, i possibili doppioni si saltano, si sostituiscono o si tengono
+entrambi, gli identificativi sconosciuti vengono segnalati.
+
 ## Backup e ripristino
 
 **Esporta → Prepara backup** crea `bonsai-backup-AAAA-MM-GG.zip`: `dati.json` con tutti i

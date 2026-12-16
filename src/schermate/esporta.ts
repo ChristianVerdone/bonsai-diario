@@ -1,4 +1,4 @@
-// Esporta: backup completo e ripristino (Fase 4); il report per Claude arriva con la Fase 5.
+// Esporta: report per Claude, backup completo e ripristino.
 import { aggiornaImpostazioni, leggiImpostazioni, type Database } from '../db/database';
 import { creaBackup, stimaBackup, type EsitoBackup } from '../export/backup';
 import { giorniTra } from '../export/promemoria';
@@ -12,8 +12,10 @@ import {
   type ModoRipristino,
 } from '../import/ripristino';
 import { chiedi } from '../ui/conferma';
+import { consegna, megabyte } from '../ui/consegna';
 import { formattaData } from '../ui/date';
 import { el } from '../ui/dom';
+import { sezioneReport } from './report';
 
 const NOMI = {
   piante: 'Piante',
@@ -22,9 +24,6 @@ const NOMI = {
   misure: 'Misure',
   foto: 'Foto',
 } as const;
-
-const megabyte = (byte: number) =>
-  `${(byte / 1_000_000).toLocaleString('it-IT', { maximumFractionDigits: 1 })} MB`;
 
 const messaggioErrore = (errore: unknown) =>
   errore instanceof DOMException && errore.name === 'QuotaExceededError'
@@ -39,8 +38,10 @@ export function esporta(db: Database): HTMLElement {
 
   async function mostraUltimo(): Promise<void> {
     const { ultimoBackup } = await leggiImpostazioni(db);
+    const giorni = ultimoBackup ? giorniTra(ultimoBackup, dataLocale()) : 0;
+    const fa = giorni === 0 ? 'oggi' : giorni === 1 ? 'ieri' : `${giorni} giorni fa`;
     ultimo.textContent = ultimoBackup
-      ? `Ultimo backup: ${formattaData(ultimoBackup)} (${giorniTra(ultimoBackup, dataLocale())} giorni fa).`
+      ? `Ultimo backup: ${formattaData(ultimoBackup)} (${fa}).`
       : 'Non hai ancora fatto nessun backup.';
   }
 
@@ -51,37 +52,6 @@ export function esporta(db: Database): HTMLElement {
     aggiornaImpostazioni(db, { ultimoBackup: dataLocale() }).then(mostraUltimo);
 
   function pronto({ file, foto, saltate }: EsitoBackup): void {
-    const puoCondividere = !!navigator.canShare?.({ files: [file] });
-    const esito = el('p', { ariaLive: 'polite' });
-    const condividi = el('button', {
-      type: 'button',
-      textContent: 'Condividi o salva in File',
-      onclick: () => {
-        navigator.share({ files: [file], title: file.name }).then(
-          () => {
-            esito.textContent = 'Backup salvato.';
-            return segnaFatto();
-          },
-          (errore: unknown) => {
-            if (!(errore instanceof DOMException && errore.name === 'AbortError')) {
-              esito.textContent = messaggioErrore(errore);
-            }
-          },
-        );
-      },
-    });
-    const scarica = el('button', {
-      type: 'button',
-      className: puoCondividere ? 'secondario' : '',
-      textContent: 'Scarica',
-      onclick: () => {
-        const indirizzo = URL.createObjectURL(file);
-        el('a', { href: indirizzo, download: file.name }).click();
-        setTimeout(() => URL.revokeObjectURL(indirizzo), 60_000);
-        esito.textContent = 'Backup scaricato.';
-        void segnaFatto();
-      },
-    });
     zonaBackup.replaceChildren(
       el('p', {
         textContent: `${file.name}: ${foto} foto, ${megabyte(file.size)}.`,
@@ -96,14 +66,12 @@ export function esporta(db: Database): HTMLElement {
             }),
           ]
         : []),
-      ...(puoCondividere ? [condividi] : []),
-      scarica,
+      ...consegna(file, 'Backup', segnaFatto),
       el('p', {
         className: 'tenue',
         textContent:
           'Salvalo in File, meglio su iCloud Drive, e tieni una seconda copia fuori dal telefono.',
       }),
-      esito,
     );
   }
 
@@ -295,6 +263,7 @@ export function esporta(db: Database): HTMLElement {
     'section',
     {},
     el('h1', { textContent: 'Esporta' }),
+    sezioneReport(db),
     el('h2', { textContent: 'Backup' }),
     el('p', {
       textContent:

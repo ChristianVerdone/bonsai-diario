@@ -1,8 +1,10 @@
 import { importaDati, type Database, type ModoImport } from '../db/database';
 import type { FileDati } from '../db/tipi';
 import { validaDati } from '../import/dati';
+import { estraiJson, validaPiano } from '../import/piano';
 import { chiedi } from '../ui/conferma';
 import { el } from '../ui/dom';
+import { anteprimaPiano } from './piano';
 import { testata } from '../ui/testata';
 
 const NOMI = {
@@ -38,12 +40,19 @@ export function importa(db: Database): HTMLElement {
     );
   }
 
-  async function anteprima(file: File): Promise<void> {
+  /** Un piano di Claude o un file di dati: lo dice il campo "formato". */
+  async function anteprima(testo: string): Promise<void> {
     let letto: unknown;
     try {
-      letto = JSON.parse(await file.text());
+      letto = estraiJson(testo);
     } catch {
-      return void errore(['Il file non è un JSON leggibile.']);
+      return void errore(['Il testo non è un JSON leggibile.']);
+    }
+    const formato = (letto as { formato?: unknown } | null)?.formato;
+    if (formato === 'bonsai-piano') {
+      const piano = validaPiano(letto);
+      if (!piano.ok) return void errore(piano.errori);
+      return void zona.replaceChildren(...(await anteprimaPiano(db, piano.piano)));
     }
     const esito = validaDati(letto);
     if (!esito.ok) return void errore(esito.errori);
@@ -114,8 +123,20 @@ export function importa(db: Database): HTMLElement {
 
   scelta.onchange = () => {
     const file = scelta.files?.[0];
-    if (file) anteprima(file).catch((e: unknown) => errore([String(e)]));
+    if (file) {
+      file
+        .text()
+        .then(anteprima)
+        .catch((e: unknown) => errore([String(e)]));
+    }
   };
+  const incollato = el('textarea', { rows: 4, ariaLabel: 'Testo del piano' });
+  const leggi = el('button', {
+    type: 'button',
+    className: 'secondario',
+    textContent: 'Leggi il testo incollato',
+    onclick: () => void anteprima(incollato.value).catch((e) => errore([String(e)])),
+  });
 
   return el(
     'section',
@@ -124,9 +145,16 @@ export function importa(db: Database): HTMLElement {
     el('h1', { textContent: 'Importa' }),
     el('p', {
       textContent:
-        'Scegli il file import-iniziale.json. Prima di scrivere vedrai cosa contiene.',
+        'Scegli il piano.json di Claude (o import-iniziale.json). Prima di scrivere vedrai cosa contiene.',
     }),
     scelta,
+    el(
+      'details',
+      {},
+      el('summary', { textContent: 'Oppure incolla il testo del piano' }),
+      incollato,
+      leggi,
+    ),
     zona,
   );
 }
