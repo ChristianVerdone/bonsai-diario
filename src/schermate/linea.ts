@@ -13,7 +13,7 @@ import { formattaData } from '../ui/date';
 import { el } from '../ui/dom';
 import { messaggioSalvataggio } from '../ui/errori';
 import { etichettato, LATI, menu, TIPI, urlTemporaneo } from '../ui/foto';
-import { icona } from '../ui/icone';
+import { icona, type Icona } from '../ui/icone';
 import { testata } from '../ui/testata';
 
 const descrizione = (f: Foto) =>
@@ -60,15 +60,21 @@ function apriFoto(
     );
   const elimina = async () => {
     const scelta = await chiedi('Eliminare la foto?', 'Non si può annullare.', [
-      { valore: 'si', testo: 'Elimina', pericolo: true },
+      { valore: 'si', testo: 'Elimina', icona: 'elimina', pericolo: true },
     ]);
     if (!scelta) return;
     await eliminaFoto(db, foto.id);
     dialogo.close();
     ridisegna();
   };
-  const bottone = (testo: string, onclick: () => void, classe = '') =>
-    el('button', { type: 'button', textContent: testo, className: classe, onclick });
+  const bottone = (icona: Icona, testo: string, onclick: () => void, classe = '') =>
+    el('button', {
+      type: 'button',
+      icona,
+      textContent: testo,
+      className: classe,
+      onclick,
+    });
 
   dialogo.append(
     el('img', {
@@ -85,18 +91,19 @@ function apriFoto(
     ),
     etichettato('Nota', nota),
     errore,
-    bottone('Salva', esegui(salva)),
+    bottone('fatto', 'Salva', esegui(salva)),
     pianta.fotoRiferimentoId === foto.id
       ? el('p', { className: 'tenue', textContent: 'È la guida per l’inquadratura.' })
       : bottone(
+          'obiettivo',
           'Usa come guida',
           esegui(() =>
             salvaPianta(db, { ...pianta, fotoRiferimentoId: foto.id }, pianta.id),
           ),
           'secondario',
         ),
-    bottone('Elimina', () => void elimina(), 'secondario pericolo'),
-    bottone('Chiudi', () => dialogo.close(), 'secondario'),
+    bottone('elimina', 'Elimina', () => void elimina(), 'secondario pericolo'),
+    bottone('chiudi', 'Chiudi', () => dialogo.close(), 'secondario'),
   );
   const via = () => dialogo.close();
   segnale.addEventListener('abort', via);
@@ -132,6 +139,7 @@ export async function lineaDelTempo(
       ? el(
           'a',
           { href: `#/piante/${piantaId}/confronto`, className: 'link' },
+          icona('confronta'),
           'Confronta',
         )
       : undefined,
@@ -198,7 +206,7 @@ export async function lineaDelTempo(
     );
     elenco.replaceChildren(
       ...raggruppa(visibili).flatMap((g) => [
-        el('h2', { textContent: g.nome }),
+        el('h2', { icona: 'calendario', textContent: g.nome }),
         el('ul', { className: 'miniature' }, ...g.foto.map((f) => celle.get(f.id)!)),
       ]),
     );

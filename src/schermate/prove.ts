@@ -1,6 +1,8 @@
 import { creaZipDiProva } from '../export/zip-prova';
 import { eInstallata } from '../ui/dispositivo';
+import { sceltaFile } from '../ui/consegna';
 import { el } from '../ui/dom';
+import type { Icona } from '../ui/icone';
 import { testata } from '../ui/testata';
 
 // Schermata temporanea della Fase 0: verifica sul telefono i punti [DA VERIFICARE].
@@ -19,10 +21,11 @@ function messaggio(errore: unknown): string {
   return errore instanceof Error ? `${errore.name}: ${errore.message}` : String(errore);
 }
 
-function pulsante(testo: string, azione: () => unknown): HTMLButtonElement {
+function pulsante(icona: Icona, testo: string, azione: () => unknown): HTMLButtonElement {
   const errore = (e: unknown) => annota(`Errore (${testo})`, messaggio(e));
   return el('button', {
     type: 'button',
+    icona,
     textContent: testo,
     onclick: () => {
       // L'azione parte subito: iOS concede condivisione e permessi solo dentro il tocco.
@@ -155,7 +158,6 @@ export function prove(): HTMLElement {
   const scelta = el('input', {
     type: 'file',
     accept: 'image/*',
-    ariaLabel: 'Foto di prova',
   });
   scelta.setAttribute('capture', 'environment');
   scelta.onchange = () => {
@@ -175,11 +177,11 @@ export function prove(): HTMLElement {
       annota('canShare ZIP', condivisibile ? 'sì' : 'no');
       zona.replaceChildren(
         ...anteprime,
-        pulsante('Condividi ZIP', async () => {
+        pulsante('esporta', 'Condividi ZIP', async () => {
           await navigator.share({ files: [file] });
           annota('Condivisione ZIP', 'completata');
         }),
-        pulsante('Scarica ZIP', () => scarica(file)),
+        pulsante('importa', 'Scarica ZIP', () => scarica(file)),
       );
     })
     .catch((e: unknown) => annota('Errore ZIP', messaggio(e)));
@@ -189,29 +191,31 @@ export function prove(): HTMLElement {
     { className: 'prove' },
     testata('#/impostazioni', 'Impostazioni'),
     el('h1', { textContent: 'Prove sul telefono' }),
-    el('h2', { textContent: '1. ZIP per Claude' }),
+    el('h2', { icona: 'report', textContent: '1. ZIP per Claude' }),
     el('p', {
       textContent:
         'Condividi lo ZIP con l’app Claude e scrivi: “Leggi il file e segui le istruzioni”. La prova passa solo se descrive forme, colori e numero giusti.',
     }),
     zona,
-    el('h2', { textContent: '2. Archiviazione' }),
-    pulsante('Controlla archiviazione', provaMemoria),
-    el('h2', { textContent: '3. Badge sull’icona' }),
-    pulsante('Prova badge', provaBadge),
-    pulsante('Togli badge', () => navigator.clearAppBadge?.()),
-    el('h2', { textContent: '4. Fotocamera dal vivo' }),
-    pulsante('Apri fotocamera', () => provaFotocamera(video)),
+    el('h2', { icona: 'archivio', textContent: '2. Archiviazione' }),
+    pulsante('archivio', 'Controlla archiviazione', provaMemoria),
+    el('h2', { icona: 'campana', textContent: '3. Badge sull’icona' }),
+    pulsante('campana', 'Prova badge', provaBadge),
+    pulsante('chiudi', 'Togli badge', () => navigator.clearAppBadge?.()),
+    el('h2', { icona: 'fotocamera', textContent: '4. Fotocamera dal vivo' }),
+    pulsante('fotocamera', 'Apri fotocamera', () => provaFotocamera(video)),
     video,
-    el('h2', { textContent: '5. Orientamento delle foto' }),
+    el('h2', { icona: 'foto', textContent: '5. Orientamento delle foto' }),
     el('p', {
       textContent:
         'Scatta una foto tenendo il telefono in verticale: l’anteprima deve essere dritta.',
     }),
-    scelta,
+    ...sceltaFile(scelta, 'Scatta la foto di prova', 'fotocamera'),
     tela,
-    el('h2', { textContent: 'Esiti' }),
+    el('h2', { icona: 'regole', textContent: 'Esiti' }),
     riquadroEsiti,
-    pulsante('Copia esiti', () => navigator.clipboard.writeText(riquadroEsiti!.value)),
+    pulsante('report', 'Copia esiti', () =>
+      navigator.clipboard.writeText(riquadroEsiti!.value),
+    ),
   );
 }

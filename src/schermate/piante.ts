@@ -48,6 +48,7 @@ export async function elencoPiante(
         el('a', {
           href: '#/importa',
           className: 'pulsante',
+          icona: 'importa',
           textContent: 'Importa le schede',
         }),
       ),

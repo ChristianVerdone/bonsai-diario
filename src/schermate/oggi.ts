@@ -32,10 +32,11 @@ export async function oggi(
 
   const poi = (azione: Promise<boolean>) =>
     void azione.then((fatto) => fatto && ridisegna());
-  const bottone = (testo: string, onclick: () => void) =>
+  const bottone = (icona: Icona, testo: string, onclick: () => void) =>
     el('button', {
       type: 'button',
       className: 'secondario',
+      icona,
       textContent: testo,
       onclick,
     });
@@ -94,25 +95,31 @@ export async function oggi(
             el(
               'div',
               { className: 'azioni' },
-              bottone('Rimanda', () => poi(rimanda(db, a))),
-              bottone('Salta', () => poi(salta(db, a))),
+              bottone('rimanda', 'Rimanda', () => poi(rimanda(db, a))),
+              bottone('salta', 'Salta', () => poi(salta(db, a))),
             ),
           ]
         : []),
     );
   }
 
-  const gruppo = (titolo: string, quante: number, schede: HTMLElement[]) =>
+  const gruppo = (icona: Icona, titolo: string, quante: number, schede: HTMLElement[]) =>
     quante
       ? [
-          el('h2', { textContent: `${titolo} (${quante})` }),
+          el('h2', { icona, textContent: `${titolo} (${quante})` }),
           el('ul', { className: 'lavori' }, ...schede),
         ]
       : [];
 
   // I gruppi restano nell'ordine dell'agenda: per primo quello con il lavoro più urgente.
-  const perLavoro = (titolo: string, elenco: Attivita[], opzioni: Opzioni) =>
+  const perLavoro = (
+    icona: Icona,
+    titolo: string,
+    elenco: Attivita[],
+    opzioni: Opzioni,
+  ) =>
     gruppo(
+      icona,
       titolo,
       elenco.length,
       [...Map.groupBy(elenco, (a) => aspettoLavoro(a).nome)].map(([nome, simili]) =>
@@ -125,18 +132,18 @@ export async function oggi(
     );
 
   const elenchi = [
-    ...perLavoro('Scadute', scadute, {
+    ...perLavoro('attenzione', 'Scadute', scadute, {
       quando: (a) => `Scaduta il ${dataBreve(a.finestraFine, data)}`,
       azioni: 'tutte',
     }),
-    ...perLavoro('Da fare ora', aperte, {
+    ...perLavoro('orologio', 'Da fare ora', aperte, {
       quando: (a) => `Entro il ${dataBreve(a.finestraFine, data)}`,
       azioni: 'fatta',
     }),
-    ...perLavoro('In apertura', inApertura, {
+    ...perLavoro('calendario', 'In apertura', inApertura, {
       quando: (a) => `Dal ${dataBreve(a.finestraInizio, data)}`,
     }),
-    ...gruppo('Foto di controllo', daFotografare.length, [
+    ...gruppo('fotocamera', 'Foto di controllo', daFotografare.length, [
       scheda(
         'fotocamera',
         'Da fotografare',
@@ -191,7 +198,12 @@ export async function oggi(
         backup.tipo === 'mai'
           ? 'Non hai ancora fatto nessun backup: le foto stanno solo su questo telefono. '
           : `L’ultimo backup risale a ${backup.giorni} giorni fa. `,
-        el('a', { href: '#/esporta', className: 'link', textContent: 'Fai il backup' }),
+        el('a', {
+          href: '#/esporta',
+          className: 'link',
+          icona: 'backup',
+          textContent: 'Fai il backup',
+        }),
       ),
     );
   }
@@ -212,6 +224,7 @@ export async function oggi(
         el('a', {
           href: '#/piante',
           className: 'pulsante',
+          icona: 'foglia',
           textContent: 'Le mie piante',
         }),
       ),

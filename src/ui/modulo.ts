@@ -27,7 +27,7 @@ type Modulo = {
 
 export function modulo({ indietro, titolo, campi, salva, elimina }: Modulo) {
   const errore = el('p', { className: 'avviso', hidden: true, role: 'alert' });
-  const invia = el('button', { type: 'submit', textContent: 'Salva' });
+  const invia = el('button', { type: 'submit', icona: 'fatto', textContent: 'Salva' });
   const mostra = (testo: string) => {
     errore.textContent = testo;
     errore.hidden = !testo;
@@ -38,10 +38,11 @@ export function modulo({ indietro, titolo, campi, salva, elimina }: Modulo) {
     ? el('button', {
         type: 'button',
         className: 'secondario pericolo',
+        icona: 'elimina',
         textContent: 'Elimina',
         onclick: async () => {
           const scelta = await chiedi(elimina.domanda, elimina.testo, [
-            { valore: 'si', testo: 'Elimina', pericolo: true },
+            { valore: 'si', testo: 'Elimina', icona: 'elimina', pericolo: true },
           ]);
           if (scelta)
             await elimina.esegui().catch((e) => mostra(messaggioSalvataggio(e)));
@@ -67,7 +68,12 @@ export function modulo({ indietro, titolo, campi, salva, elimina }: Modulo) {
     ...campi,
     errore,
     invia,
-    el('a', { href: indietro[0], className: 'link', textContent: 'Annulla' }),
+    el('a', {
+      href: indietro[0],
+      className: 'link',
+      icona: 'chiudi',
+      textContent: 'Annulla',
+    }),
     ...(eliminazione ? [el('p', {}, eliminazione)] : []),
   );
 

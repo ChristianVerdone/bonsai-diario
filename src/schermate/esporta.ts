@@ -13,10 +13,9 @@ import {
   type ModoRipristino,
 } from '../import/ripristino';
 import { chiedi } from '../ui/conferma';
-import { consegna, megabyte } from '../ui/consegna';
+import { consegna, megabyte, sceltaFile } from '../ui/consegna';
 import { formattaData } from '../ui/date';
 import { el } from '../ui/dom';
-import { titoloSezione } from '../ui/lavori';
 import { testata } from '../ui/testata';
 import { sezioneReport } from './report';
 
@@ -79,6 +78,7 @@ export function esporta(db: Database): HTMLElement {
 
   const prepara = el('button', {
     type: 'button',
+    icona: 'backup',
     textContent: 'Prepara backup',
     onclick: () => {
       prepara.disabled = true;
@@ -155,6 +155,7 @@ export function esporta(db: Database): HTMLElement {
       el('a', {
         href: '#/piante',
         className: 'pulsante',
+        icona: 'foglia',
         textContent: 'Vai alle piante',
       }),
     );
@@ -174,6 +175,7 @@ export function esporta(db: Database): HTMLElement {
         el('button', {
           type: 'button',
           className: m === modo ? '' : 'secondario',
+          icona: m === 'unisci' ? 'piu' : 'sostituisci',
           textContent: m === 'unisci' ? 'Unisci' : 'Sostituisci',
           ariaPressed: String(m === modo),
           onclick: () => void sceltaModo(file, letto, m),
@@ -196,7 +198,7 @@ export function esporta(db: Database): HTMLElement {
         const si = await chiedi(
           'Sostituire tutto?',
           `${perde}Dopo non si torna indietro: il telefono avrà solo ciò che c’è nel backup.`,
-          [{ valore: 'si', testo: 'Sostituisci', pericolo: true }],
+          [{ valore: 'si', testo: 'Sostituisci', icona: 'sostituisci', pericolo: true }],
         );
         if (!si) return;
       }
@@ -226,6 +228,7 @@ export function esporta(db: Database): HTMLElement {
       el('button', {
         type: 'button',
         className: modo === 'sostituisci' ? 'pericolo' : '',
+        icona: modo === 'unisci' ? 'piu' : 'sostituisci',
         textContent: modo === 'unisci' ? 'Unisci al telefono' : 'Sostituisci tutto',
         onclick: () => void conferma(),
       }),
@@ -233,7 +236,7 @@ export function esporta(db: Database): HTMLElement {
   }
 
   // Nessun filtro `accept`: su iPhone un filtro troppo stretto rende i file non selezionabili.
-  const scelta = el('input', { type: 'file', ariaLabel: 'File di backup' });
+  const scelta = el('input', { type: 'file' });
   scelta.onchange = () => {
     const file = scelta.files?.[0];
     if (!file) return;
@@ -282,13 +285,13 @@ export function esporta(db: Database): HTMLElement {
     testata('#/impostazioni', 'Impostazioni'),
     el('h1', { textContent: 'Esporta' }),
     sezioneReport(db),
-    titoloSezione('calendario', 'Calendario'),
+    el('h2', { icona: 'calendario', textContent: 'Calendario' }),
     el('p', {
       textContent:
         'Le attività aperte come eventi, con un avviso alle 9 del giorno in cui si apre la finestra e uno 7 giorni prima che si chiuda. Conviene importarle in un calendario a parte, per esempio «Bonsai».',
     }),
     zonaCalendario,
-    titoloSezione('backup', 'Backup'),
+    el('h2', { icona: 'backup', textContent: 'Backup' }),
     el('p', {
       textContent:
         'Un unico file con tutti i dati e tutte le foto originali. È l’unica copia di sicurezza: le foto restano solo su questo telefono.',
@@ -297,11 +300,11 @@ export function esporta(db: Database): HTMLElement {
     riepilogo,
     prepara,
     zonaBackup,
-    titoloSezione('ripristina', 'Ripristina'),
+    el('h2', { icona: 'ripristina', textContent: 'Ripristina' }),
     el('p', {
       textContent: 'Scegli un file di backup: prima di scrivere vedrai cosa contiene.',
     }),
-    scelta,
+    ...sceltaFile(scelta, 'Scegli il backup'),
     zonaRipristino,
   );
 }

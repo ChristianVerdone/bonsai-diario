@@ -90,15 +90,16 @@ export async function moduloPianta(db: Database, id?: string): Promise<HTMLEleme
     el(
       'details',
       {},
-      el('summary', { textContent: 'Cura di coltivazione' }),
+      el('summary', { icona: 'goccia', textContent: 'Cura di coltivazione' }),
       ...cura.map(([aspetto, controllo]) => etichetta(aspetto, controllo)),
     ),
     etichetta('Note', note),
     errore,
-    el('button', { type: 'submit', textContent: 'Salva' }),
+    el('button', { type: 'submit', icona: 'fatto', textContent: 'Salva' }),
     el('a', {
       href: pianta ? `#/piante/${pianta.id}` : '#/piante',
       className: 'link',
+      icona: 'chiudi',
       textContent: 'Annulla',
     }),
   );

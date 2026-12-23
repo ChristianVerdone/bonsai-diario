@@ -25,7 +25,3 @@ export function aspettoLavoro({ tipo, titolo }: Pick<Attivita, 'tipo' | 'titolo'
 /** L'icona nel suo riquadro. */
 export const riquadroIcona = (nome: Icona) =>
   el('span', { className: 'riquadro-icona' }, icona(nome));
-
-/** Titolo di sezione preceduto dalla sua icona. */
-export const titoloSezione = (nome: Icona, testo: string) =>
-  el('h2', { className: 'titolo-sezione' }, icona(nome), testo);

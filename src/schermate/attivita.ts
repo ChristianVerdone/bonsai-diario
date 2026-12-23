@@ -13,6 +13,7 @@ import { chiedi } from '../ui/conferma';
 import { formattaFinestra } from '../ui/date';
 import { el } from '../ui/dom';
 import { etichettato, menu } from '../ui/foto';
+import type { Icona } from '../ui/icone';
 import { aspettoLavoro, riquadroIcona } from '../ui/lavori';
 import { ErroreModulo, modulo, nonTrovato, vai } from '../ui/modulo';
 import { testata } from '../ui/testata';
@@ -22,9 +23,9 @@ import { apriSezione } from './pianta';
 /** Chiede di quanto rimandare; `false` se si annulla. */
 export async function rimanda(db: Database, a: Attivita): Promise<boolean> {
   const scelta = await chiedi('Rimandare?', a.titolo, [
-    { valore: '14', testo: 'Di 2 settimane' },
-    { valore: '30', testo: 'Di un mese' },
-    { valore: 'anno', testo: 'All’anno prossimo' },
+    { valore: '14', testo: 'Di 2 settimane', icona: 'rimanda' },
+    { valore: '30', testo: 'Di un mese', icona: 'rimanda' },
+    { valore: 'anno', testo: 'All’anno prossimo', icona: 'rimanda' },
   ]);
   if (!scelta) return false;
   const oggi = dataLocale();
@@ -38,7 +39,7 @@ export async function rimanda(db: Database, a: Attivita): Promise<boolean> {
 
 export async function salta(db: Database, a: Attivita): Promise<boolean> {
   const scelta = await chiedi('Saltare questa attività?', a.titolo, [
-    { valore: 'si', testo: 'Salta' },
+    { valore: 'si', testo: 'Salta', icona: 'salta' },
   ]);
   if (!scelta) return false;
   await salvaAttivita(db, { ...a, stato: 'saltata' }, a.id);
@@ -57,8 +58,19 @@ export async function dettaglioAttivita(
 
   const poi = (azione: Promise<boolean>) =>
     void azione.then((fatto) => fatto && ridisegna());
-  const bottone = (testo: string, onclick: () => void, classe = 'secondario') =>
-    el('button', { type: 'button', textContent: testo, className: classe, onclick });
+  const bottone = (
+    icona: Icona,
+    testo: string,
+    onclick: () => void,
+    classe = 'secondario',
+  ) =>
+    el('button', {
+      type: 'button',
+      icona,
+      textContent: testo,
+      className: classe,
+      onclick,
+    });
 
   const voci: [string, string | undefined][] = [
     ['Finestra', formattaFinestra(a.finestraInizio, a.finestraFine)],
@@ -71,14 +83,15 @@ export async function dettaglioAttivita(
         el('a', {
           href: `#/attivita/${id}/fatta`,
           className: 'pulsante',
+          icona: 'fatto',
           textContent: 'Fatta',
         }),
-        bottone('Rimanda', () => poi(rimanda(db, a))),
-        bottone('Salta', () => poi(salta(db, a))),
+        bottone('rimanda', 'Rimanda', () => poi(rimanda(db, a))),
+        bottone('salta', 'Salta', () => poi(salta(db, a))),
       ]
     : a.stato === 'saltata'
       ? [
-          bottone('Riapri', () =>
+          bottone('ripristina', 'Riapri', () =>
             poi(salvaAttivita(db, { ...a, stato: 'da-fare' }, id).then(() => true)),
           ),
         ]
@@ -87,6 +100,7 @@ export async function dettaglioAttivita(
             el('a', {
               href: `#/interventi/${a.interventoId}`,
               className: 'pulsante secondario',
+              icona: 'diario',
               textContent: 'Apri la voce di diario',
             }),
           ]
@@ -101,6 +115,7 @@ export async function dettaglioAttivita(
       el('a', {
         href: `#/attivita/${id}/modifica`,
         className: 'link',
+        icona: 'modifica',
         textContent: 'Modifica',
       }),
     ),
@@ -116,6 +131,7 @@ export async function dettaglioAttivita(
       el('a', {
         href: `#/piante/${pianta.id}`,
         className: 'link',
+        icona: 'foglia',
         textContent: pianta.nome,
       }),
       ` · ${TIPI_INTERVENTO[a.tipo] ?? a.tipo}`,

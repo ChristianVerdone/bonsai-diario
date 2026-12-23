@@ -24,11 +24,16 @@ export type Sezione = 'attivita' | 'diario' | 'misure';
 let daMostrare: Sezione | undefined;
 export const apriSezione = (sezione: Sezione) => (daMostrare = sezione);
 
-function sezione(titolo: string, aperta: boolean, ...contenuto: Node[]): HTMLElement {
+function sezione(
+  icona: Icona,
+  titolo: string,
+  aperta: boolean,
+  ...contenuto: Node[]
+): HTMLElement {
   return el(
     'details',
     { open: aperta },
-    el('summary', { textContent: titolo }),
+    el('summary', { icona, textContent: titolo }),
     ...contenuto,
   );
 }
@@ -51,33 +56,33 @@ const testo = (t: string | undefined, vuoto: string) =>
 
 const storico = (voci: HTMLElement[]) => el('ul', { className: 'storico' }, ...voci);
 
-const voce = (href: string, ...contenuto: Node[]) =>
-  el('li', {}, el('a', { href, className: 'voce' }, ...contenuto));
+const voce = (href: string, disegno: Icona, ...contenuto: Node[]) =>
+  el(
+    'li',
+    {},
+    el(
+      'a',
+      { href, className: 'pianta-lavoro' },
+      riquadroIcona(disegno),
+      el('span', { className: 'voce' }, ...contenuto),
+    ),
+  );
 
 const numero = new Intl.NumberFormat('it-IT');
 const differenza = new Intl.NumberFormat('it-IT', { signDisplay: 'exceptZero' });
 
 function voceAttivita(a: Attivita): HTMLElement {
   const { icona: disegno, nome } = aspettoLavoro(a);
-  return el(
-    'li',
-    {},
-    el(
-      'a',
-      { href: `#/attivita/${a.id}`, className: 'pianta-lavoro' },
-      riquadroIcona(disegno),
-      el(
-        'span',
-        { className: 'voce' },
-        el('strong', { textContent: nome }),
-        el('span', { className: 'due-righe', textContent: a.titolo }),
-        el('span', {
-          className: 'tenue',
-          textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
-        }),
-        etichetteAttivita(a, dataLocale()),
-      ),
-    ),
+  return voce(
+    `#/attivita/${a.id}`,
+    disegno,
+    el('strong', { textContent: nome }),
+    el('span', { className: 'due-righe', textContent: a.titolo }),
+    el('span', {
+      className: 'tenue',
+      textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
+    }),
+    etichetteAttivita(a, dataLocale()),
   );
 }
 
@@ -89,6 +94,7 @@ function voceDiario(
   const allegate = i.fotoIds.flatMap((id) => foto.get(id) ?? []);
   return voce(
     `#/interventi/${i.id}`,
+    i.tipo,
     el('strong', { textContent: i.descrizione }),
     el('span', {
       className: 'tenue',
@@ -145,8 +151,13 @@ export async function schedaPianta(
       `Eliminare ${pianta.nome}?`,
       'Si perdono anche diario, attività, misure e foto. Se la pianta non c’è più, puoi archiviarla e conservare lo storico.',
       [
-        { valore: 'archivia', testo: 'Archivia' },
-        { valore: 'elimina', testo: 'Elimina per sempre', pericolo: true },
+        { valore: 'archivia', testo: 'Archivia', icona: 'scatola' },
+        {
+          valore: 'elimina',
+          testo: 'Elimina per sempre',
+          icona: 'elimina',
+          pericolo: true,
+        },
       ],
     );
     if (scelta === 'archivia') await archivia(true);
@@ -165,10 +176,10 @@ export async function schedaPianta(
     );
 
   /** Una delle sezioni che cambiano: segnata se va portata in vista. */
-  const mobile = (nome: Sezione, titolo: string, ...contenuto: Node[]) => {
+  const mobile = (nome: Sezione, icona: Icona, titolo: string, ...contenuto: Node[]) => {
     // I lavori da fare si vedono subito, se non si torna da un'altra sezione.
     const lavori = nome === 'attivita' && !mostra && aperte.length > 0;
-    const nodo = sezione(titolo, mostra === nome || lavori, ...contenuto);
+    const nodo = sezione(icona, titolo, mostra === nome || lavori, ...contenuto);
     if (mostra === nome) nodo.dataset['mostra'] = '';
     return nodo;
   };
@@ -182,6 +193,7 @@ export async function schedaPianta(
   const vociMisura = conVariazioni(misure).map(({ misura, variazioni }) =>
     voce(
       `#/misure/${misura.id}`,
+      'misura',
       el('strong', { textContent: formattaData(misura.data) }),
       ...(Object.keys(CAMPI_MISURA) as CampoMisura[]).flatMap((campo) => {
         const valore = misura[campo];
@@ -212,6 +224,7 @@ export async function schedaPianta(
       el('a', {
         href: `#/piante/${id}/modifica`,
         className: 'link',
+        icona: 'modifica',
         textContent: 'Modifica',
       }),
     ),
@@ -233,6 +246,7 @@ export async function schedaPianta(
       { className: 'sezioni' },
       mobile(
         'attivita',
+        'calendario',
         `Attività (${aperte.length})`,
         aperte.length
           ? storico(aperte.map(voceAttivita))
@@ -240,6 +254,7 @@ export async function schedaPianta(
         ...(concluse.length
           ? [
               sezione(
+                'fatto',
                 `Concluse (${concluse.length})`,
                 false,
                 storico(concluse.map(voceAttivita)),
@@ -249,10 +264,12 @@ export async function schedaPianta(
         el('a', {
           href: `#/piante/${id}/attivita`,
           className: 'link',
+          icona: 'piu',
           textContent: 'Aggiungi un’attività',
         }),
       ),
       mobile(
+        'diario',
         'diario',
         `Diario (${interventi.length})`,
         interventi.length
@@ -261,6 +278,7 @@ export async function schedaPianta(
       ),
       mobile(
         'misure',
+        'misura',
         `Misure (${misure.length})`,
         vociMisura.length ? storico(vociMisura) : testo(undefined, 'Nessuna misura.'),
       ),
@@ -269,6 +287,7 @@ export async function schedaPianta(
       'div',
       { className: 'sezioni' },
       sezione(
+        'regole',
         'Dati',
         !mostra && !aperte.length,
         elencoVoci([
@@ -279,26 +298,30 @@ export async function schedaPianta(
         ]),
       ),
       sezione(
+        'obiettivo',
         'Obiettivi di styling',
         false,
         testo(pianta.obiettiviStyling, 'Non ancora definiti.'),
       ),
       sezione(
+        'goccia',
         'Cura',
         false,
         cura.length ? elencoVoci(cura) : testo(undefined, 'Nessuna indicazione.'),
       ),
-      sezione('Note', false, testo(pianta.note, 'Nessuna nota.')),
+      sezione('report', 'Note', false, testo(pianta.note, 'Nessuna nota.')),
     ),
     el('button', {
       type: 'button',
       className: 'secondario',
+      icona: 'scatola',
       textContent: pianta.archiviata ? 'Togli dall’archivio' : 'Archivia',
       onclick: () => void archivia(!pianta.archiviata),
     }),
     el('button', {
       type: 'button',
       className: 'secondario pericolo',
+      icona: 'elimina',
       textContent: 'Elimina',
       onclick: () => void elimina(),
     }),

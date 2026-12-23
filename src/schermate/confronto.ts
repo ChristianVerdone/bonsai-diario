@@ -41,6 +41,7 @@ export async function confronto(
               el('a', {
                 href: `#/piante/${piantaId}/fotocamera`,
                 className: 'pulsante',
+                icona: 'fotocamera',
                 textContent: 'Scatta una foto',
               }),
             ]
@@ -73,7 +74,10 @@ export async function confronto(
     const [a, b] = [prima, dopo].map((s) => foto.find((f) => f.id === s.value)!);
     const immagine = (f: Foto, classe = '') =>
       el('img', { src: indirizzo(f), alt: nome(f), className: classe });
-    modo.textContent = affiancate ? 'Usa il cursore' : 'Mettile affiancate';
+    modo.replaceChildren(
+      icona(affiancate ? 'confronta' : 'foto'),
+      affiancate ? 'Usa il cursore' : 'Mettile affiancate',
+    );
     cursore.hidden = affiancate;
     if (affiancate) {
       zona.replaceChildren(

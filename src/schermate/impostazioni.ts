@@ -6,7 +6,7 @@ import { megabyte } from '../ui/consegna';
 import { el } from '../ui/dom';
 import { messaggioSalvataggio } from '../ui/errori';
 import { icona, type Icona } from '../ui/icone';
-import { riquadroIcona, titoloSezione } from '../ui/lavori';
+import { riquadroIcona } from '../ui/lavori';
 
 const MESE = new Intl.DateTimeFormat('it-IT', { month: 'long', timeZone: 'UTC' });
 
@@ -29,6 +29,7 @@ function sezioneBadge(db: Database): HTMLElement[] {
   const attiva = el('button', {
     type: 'button',
     className: 'secondario',
+    icona: 'campana',
     textContent: 'Attiva il numero',
     onclick: () => {
       // Il permesso si può chiedere solo dal tocco.
@@ -52,7 +53,11 @@ function sezioneBadge(db: Database): HTMLElement[] {
     attiva.hidden = true;
     stato.textContent = 'Funziona solo nell’app installata, se il telefono lo permette.';
   }
-  return [titoloSezione('campana', 'Numero sull’icona'), stato, attiva];
+  return [
+    el('h2', { icona: 'campana', textContent: 'Numero sull’icona' }),
+    stato,
+    attiva,
+  ];
 }
 
 async function testoArchiviazione(): Promise<string> {
@@ -122,7 +127,7 @@ export async function impostazioni(db: Database): Promise<HTMLElement> {
       rigaMenu('#/importa', 'importa', 'Importa', 'Il piano di Claude'),
     ),
     esito,
-    titoloSezione('fotocamera', 'Foto di controllo'),
+    el('h2', { icona: 'fotocamera', textContent: 'Foto di controllo' }),
     el(
       'fieldset',
       {},
@@ -140,19 +145,24 @@ export async function impostazioni(db: Database): Promise<HTMLElement> {
         ),
       ),
     ),
-    titoloSezione('regole', 'Regole comuni'),
+    el('h2', { icona: 'regole', textContent: 'Regole comuni' }),
     el('p', {
       className: 'tenue',
       textContent: 'Una per riga. Claude le trova nel report e ne tiene conto nel piano.',
     }),
     regole,
     ...sezioneBadge(db),
-    titoloSezione('archivio', 'Archiviazione'),
+    el('h2', { icona: 'archivio', textContent: 'Archiviazione' }),
     el('p', { className: 'tenue', textContent: archiviazione }),
     el(
       'p',
       {},
-      el('a', { href: '#/prove', className: 'link', textContent: 'Prove sul telefono' }),
+      el('a', {
+        href: '#/prove',
+        className: 'link',
+        icona: 'telefono',
+        textContent: 'Prove sul telefono',
+      }),
     ),
     el('p', { className: 'versione', textContent: `Versione ${__VERSIONE__}` }),
   );

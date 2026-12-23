@@ -109,6 +109,7 @@ async function moduloIntervento(
       el('button', {
         type: 'button',
         className: 'secondario',
+        icona: 'chiudi',
         textContent: 'Togli',
         onclick: () => {
           nuove.delete(nuova.id);
@@ -127,7 +128,7 @@ async function moduloIntervento(
       etichettato('Data', data),
       etichettato('Che cosa hai fatto', descrizione),
       etichettato('Note', note),
-      el('h2', { textContent: 'Foto' }),
+      el('h2', { icona: 'foto', textContent: 'Foto' }),
       anteprime,
       stato,
     ],

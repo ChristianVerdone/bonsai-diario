@@ -12,12 +12,16 @@ import { dataLocale } from '../foto/linea';
 import { consegna, megabyte } from '../ui/consegna';
 import { formattaData } from '../ui/date';
 import { el } from '../ui/dom';
-import { titoloSezione } from '../ui/lavori';
+import { icona } from '../ui/icone';
 
 const SOGLIA = 30_000_000;
 
 export function sezioneReport(db: Database): HTMLElement {
-  const sezione = el('div', {}, titoloSezione('report', 'Report per Claude'));
+  const sezione = el(
+    'div',
+    {},
+    el('h2', { icona: 'report', textContent: 'Report per Claude' }),
+  );
   void costruisci(db, sezione).catch((errore: unknown) =>
     sezione.append(el('p', { className: 'avviso', textContent: String(errore) })),
   );
@@ -87,7 +91,11 @@ async function costruisci(db: Database, sezione: HTMLElement): Promise<void> {
   });
   const stima = el('p', { className: 'tenue', ariaLive: 'polite' });
   const zona = el('div', { ariaLive: 'polite' });
-  const prepara = el('button', { type: 'button', textContent: 'Prepara report' });
+  const prepara = el('button', {
+    type: 'button',
+    icona: 'report',
+    textContent: 'Prepara report',
+  });
 
   const opzioni = (): OpzioniReport => {
     const oggi = dataLocale();
@@ -112,7 +120,10 @@ async function costruisci(db: Database, sezione: HTMLElement): Promise<void> {
     scarta();
     date.hidden = tipo.value !== 'intervallo';
     const scelte = righe.filter((r) => r.spunta.checked).length;
-    titoloPiante.textContent = `Piante e domande (${scelte} di ${righe.length})`;
+    titoloPiante.replaceChildren(
+      icona('foglia'),
+      `Piante e domande (${scelte} di ${righe.length})`,
+    );
     prepara.disabled = !scelte;
     const mio = giro;
     const { foto, byte } = await stimaReport(db, opzioni());
@@ -194,6 +205,7 @@ async function costruisci(db: Database, sezione: HTMLElement): Promise<void> {
       el('a', {
         href: '#/importa',
         className: 'link',
+        icona: 'importa',
         textContent: 'Importa il piano di Claude',
       }),
     ),

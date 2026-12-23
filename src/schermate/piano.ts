@@ -68,7 +68,7 @@ export async function anteprimaPiano(db: Database, piano: Piano): Promise<Node[]
       const sue = voci.filter((v) => v.piantaId === p.id);
       return sue.length
         ? [
-            el('h2', { textContent: p.nome }),
+            el('h2', { icona: 'foglia', textContent: p.nome }),
             el('ul', { className: 'storico' }, ...sue.map(riga)),
           ]
         : [];
@@ -77,6 +77,7 @@ export async function anteprimaPiano(db: Database, piano: Piano): Promise<Node[]
   const esito = el('div', { ariaLive: 'polite' });
   const importa = el('button', {
     type: 'button',
+    icona: 'importa',
     textContent: 'Importa le attività scelte',
     disabled: !scelte.length,
     onclick: async () => {
@@ -88,7 +89,12 @@ export async function anteprimaPiano(db: Database, piano: Piano): Promise<Node[]
         );
         esito.replaceChildren(
           el('p', { textContent: `Attività importate: ${n}.` }),
-          el('a', { href: '#/oggi', className: 'pulsante', textContent: 'Vai a Oggi' }),
+          el('a', {
+            href: '#/oggi',
+            className: 'pulsante',
+            icona: 'calendario',
+            textContent: 'Vai a Oggi',
+          }),
         );
       } catch (errore) {
         importa.disabled = false;
@@ -100,7 +106,7 @@ export async function anteprimaPiano(db: Database, piano: Piano): Promise<Node[]
   });
 
   return [
-    el('h2', { textContent: 'Piano di Claude' }),
+    el('h2', { icona: 'report', textContent: 'Piano di Claude' }),
     ...(piano.note ? [el('p', { className: 'righe', textContent: piano.note })] : []),
     ...(sconosciute.length
       ? [

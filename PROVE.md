@@ -117,16 +117,17 @@ Provata sull’iPhone e confermata dall’utente: tutto funziona. Versione 0.6.0
 
 ## Fase 6
 
-Da provare sull’iPhone. Versione 0.8.0: file calendario `.ics`, numero sull’icona, Impostazioni,
+Da provare sull’iPhone. Versione 0.8.1: file calendario `.ics`, numero sull’icona, Impostazioni,
 lavori riconoscibili dall’icona.
 
 | Prova                                                                    | Esito      | Note                                                                                            |
 | ------------------------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------- |
-| La versione 0.8.0 compare in fondo a Oggi                                | Da provare | Chiudere e riaprire l’app                                                                       |
+| La versione 0.8.1 compare in fondo a Oggi                                | Da provare | Chiudere e riaprire l’app                                                                       |
 | Oggi raggruppa per lavoro: icona grande, poi foto e nome delle piante    | Da provare | Senza foto compare una foglia                                                                   |
 | Nella scheda pianta le attività vengono per prime e le sezioni si aprono | Da provare |                                                                                                 |
 | Le icone dei lavori si capiscono al volo                                 | Da provare | Segnare quelle poco chiare                                                                      |
 | Impostazioni (ingranaggio) apre Esporta e Importa                        | Da provare |                                                                                                 |
+| Importa → Scegli il file e Ripristina → Scegli il backup aprono File     | Da provare | Basta aprire la scelta e annullare                                                              |
 | Impostazioni: mesi e regole restano dopo aver chiuso e riaperto l’app    | Da provare |                                                                                                 |
 | Impostazioni → Attiva il numero: compare sull’icona                      | Da provare | Serve un’attività con la finestra aperta. Se il pulsante non c’è e leggi "Attivo", va bene così |
 | Il file `.ics` si apre e il calendario propone di aggiungere gli eventi  | Da provare |                                                                                                 |

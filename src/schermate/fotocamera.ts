@@ -100,12 +100,14 @@ export async function fotocamera(
   const sistema = el('button', {
     type: 'button',
     className: 'secondario',
+    icona: 'fotocamera',
     textContent: 'Fotocamera di iPhone',
     onclick: () => daSistema.click(),
   });
   const galleria = el('button', {
     type: 'button',
     className: 'secondario',
+    icona: 'foto',
     textContent: 'Dalla galleria',
     onclick: () => daGalleria.click(),
   });
@@ -114,10 +116,11 @@ export async function fotocamera(
   const anteprima = el('img', { className: 'anteprima', alt: 'Foto appena scattata' });
   const data = el('input', { type: 'date' });
   const nota = el('textarea', { rows: 2 });
-  const salva = el('button', { type: 'button', textContent: 'Salva' });
+  const salva = el('button', { type: 'button', icona: 'fatto', textContent: 'Salva' });
   const rifai = el('button', {
     type: 'button',
     className: 'secondario',
+    icona: 'ripristina',
     textContent: 'Rifai',
   });
   const salvataggio = el(

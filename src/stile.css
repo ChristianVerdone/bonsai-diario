@@ -129,6 +129,13 @@ main:focus-visible {
   color: var(--verde);
 }
 
+.link:has(> .icona) {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.4rem;
+}
+
 /* Pulsanti */
 
 button,
@@ -196,25 +203,6 @@ textarea {
     1rem ui-rounded,
     system-ui,
     sans-serif;
-}
-
-input[type='file'] {
-  min-height: 44px;
-  max-width: 100%;
-  color: var(--tenue);
-  font: inherit;
-}
-
-::file-selector-button {
-  min-height: 44px;
-  margin-right: 0.75rem;
-  padding: 0.5rem 1.15rem;
-  border: 1.5px solid var(--bordo);
-  border-radius: 999px;
-  background: var(--superficie);
-  color: var(--testo);
-  font: inherit;
-  font-weight: 600;
 }
 
 input[type='range'] {
@@ -512,7 +500,6 @@ details[open] {
 summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   min-height: 48px;
   padding: 0.75rem 0;
@@ -530,7 +517,7 @@ summary::after {
   flex: none;
   width: 0.55rem;
   height: 0.55rem;
-  margin-right: 0.2rem;
+  margin: 0 0.2rem 0 auto;
   border: solid var(--tenue);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
@@ -765,13 +752,14 @@ dialog::backdrop {
 }
 
 /* Icona di sezione e righe di menu */
-.titolo-sezione {
+h2:has(> .icona) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.titolo-sezione .icona {
+h2 > .icona,
+summary > .icona {
   color: var(--verde);
 }
 

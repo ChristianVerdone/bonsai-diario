@@ -3,6 +3,7 @@ import type { FileDati } from '../db/tipi';
 import { validaDati } from '../import/dati';
 import { estraiJson, validaPiano } from '../import/piano';
 import { chiedi } from '../ui/conferma';
+import { sceltaFile } from '../ui/consegna';
 import { el } from '../ui/dom';
 import { anteprimaPiano } from './piano';
 import { testata } from '../ui/testata';
@@ -20,7 +21,6 @@ export function importa(db: Database): HTMLElement {
   const scelta = el('input', {
     type: 'file',
     accept: '.json,application/json,text/plain',
-    ariaLabel: 'File da importare',
   });
 
   const errore = (righe: string[]) =>
@@ -36,6 +36,7 @@ export function importa(db: Database): HTMLElement {
       el('a', {
         href: '#/piante',
         className: 'pulsante',
+        icona: 'foglia',
         textContent: 'Vai alle piante',
       }),
     );
@@ -63,7 +64,7 @@ export function importa(db: Database): HTMLElement {
     const fallito = (e: unknown) => errore([String(e)]);
 
     zona.replaceChildren(
-      el('h2', { textContent: 'Anteprima' }),
+      el('h2', { icona: 'osservazione', textContent: 'Anteprima' }),
       el(
         'table',
         {},
@@ -86,7 +87,7 @@ export function importa(db: Database): HTMLElement {
       ),
       ...(dati.daRivedere.length
         ? [
-            el('h2', { textContent: 'Da rivedere a mano' }),
+            el('h2', { icona: 'attenzione', textContent: 'Da rivedere a mano' }),
             el('p', {
               textContent: 'Non diventano attività: restano nelle note della pianta.',
             }),
@@ -103,18 +104,27 @@ export function importa(db: Database): HTMLElement {
         : []),
       el('button', {
         type: 'button',
+        icona: 'importa',
         textContent: 'Importa i nuovi',
         onclick: () => void scrivi(dati, 'aggiungi').catch(fallito),
       }),
       el('button', {
         type: 'button',
         className: 'secondario',
+        icona: 'sostituisci',
         textContent: 'Sostituisci tutto',
         onclick: async () => {
           const conferma = await chiedi(
             'Sostituire tutto?',
             'Piante, diario, attività e misure dell’app vengono cancellati e rimpiazzati da quelli del file. Le foto restano solo per le piante presenti nel file.',
-            [{ valore: 'si', testo: 'Sostituisci', pericolo: true }],
+            [
+              {
+                valore: 'si',
+                testo: 'Sostituisci',
+                icona: 'sostituisci',
+                pericolo: true,
+              },
+            ],
           );
           if (conferma) await scrivi(dati, 'sostituisci').catch(fallito);
         },
@@ -135,6 +145,7 @@ export function importa(db: Database): HTMLElement {
   const leggi = el('button', {
     type: 'button',
     className: 'secondario',
+    icona: 'report',
     textContent: 'Leggi il testo incollato',
     onclick: () => void anteprima(incollato.value).catch((e) => errore([String(e)])),
   });
@@ -148,11 +159,14 @@ export function importa(db: Database): HTMLElement {
       textContent:
         'Scegli il piano.json di Claude (o import-iniziale.json). Prima di scrivere vedrai cosa contiene.',
     }),
-    scelta,
+    ...sceltaFile(scelta, 'Scegli il file'),
     el(
       'details',
       {},
-      el('summary', { textContent: 'Oppure incolla il testo del piano' }),
+      el('summary', {
+        icona: 'report',
+        textContent: 'Oppure incolla il testo del piano',
+      }),
       incollato,
       leggi,
     ),
