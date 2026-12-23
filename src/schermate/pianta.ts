@@ -14,6 +14,7 @@ import { formattaData, formattaFinestra } from '../ui/date';
 import { el } from '../ui/dom';
 import { riquadroFoto, urlTemporaneo } from '../ui/foto';
 import { icona, type Icona } from '../ui/icone';
+import { aspettoLavoro, riquadroIcona } from '../ui/lavori';
 import { testata } from '../ui/testata';
 import { etichetteAttivita, TIPI_INTERVENTO } from '../ui/voci';
 
@@ -57,14 +58,26 @@ const numero = new Intl.NumberFormat('it-IT');
 const differenza = new Intl.NumberFormat('it-IT', { signDisplay: 'exceptZero' });
 
 function voceAttivita(a: Attivita): HTMLElement {
-  return voce(
-    `#/attivita/${a.id}`,
-    el('strong', { textContent: a.titolo }),
-    el('span', {
-      className: 'tenue',
-      textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
-    }),
-    etichetteAttivita(a, dataLocale()),
+  const { icona: disegno, nome } = aspettoLavoro(a);
+  return el(
+    'li',
+    {},
+    el(
+      'a',
+      { href: `#/attivita/${a.id}`, className: 'pianta-lavoro' },
+      riquadroIcona(disegno),
+      el(
+        'span',
+        { className: 'voce' },
+        el('strong', { textContent: nome }),
+        el('span', { className: 'due-righe', textContent: a.titolo }),
+        el('span', {
+          className: 'tenue',
+          textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
+        }),
+        etichetteAttivita(a, dataLocale()),
+      ),
+    ),
   );
 }
 

@@ -22,7 +22,7 @@ Le icone si rigenerano con `powershell -NoProfile -File scripts/genera-icone.ps1
 
 `npm run importa-schede` legge le cartelle accanto al progetto (sola lettura) e scrive
 `dati-locali/import-iniziale.json` con un riepilogo da controllare. Il file va portato sul
-telefono e aperto da **Esporta → Importa dati**, nell'app installata. Formato e regole in
+telefono e aperto da **Impostazioni → Importa**, nell'app installata. Formato e regole in
 [docs/formato-dati.md](docs/formato-dati.md).
 
 ## Foto
@@ -35,19 +35,19 @@ sicura è il backup (vedi sotto).
 
 ## Report per Claude e piano
 
-**Esporta → Report per Claude** crea `bonsai-report-AAAA-MM-GG.zip`: istruzioni per Claude,
+**Impostazioni → Esporta → Report per Claude** crea `bonsai-report-AAAA-MM-GG.zip`: istruzioni per Claude,
 riepilogo, regole, `dati.json` del periodo e, per ogni pianta, la scheda e al massimo 12 foto
 ridotte a 1600 px. Si scelgono periodo, piante e domande. Entra anche l'ultima foto di
 controllo precedente al periodo, per avere un confronto. Sopra i 30 MB l'app avvisa.
 
-Claude risponde con un `piano.json`, che si importa da **Esporta → Importa il piano di
-Claude** (file o testo incollato). Prima di scrivere c'è un'anteprima per pianta: ogni
+Claude risponde con un `piano.json`, che si importa da **Impostazioni → Importa**
+(file o testo incollato). Prima di scrivere c'è un'anteprima per pianta: ogni
 attività si può escludere, i possibili doppioni si saltano, si sostituiscono o si tengono
 entrambi, gli identificativi sconosciuti vengono segnalati.
 
 ## Backup e ripristino
 
-**Esporta → Prepara backup** crea `bonsai-backup-AAAA-MM-GG.zip`: `dati.json` con tutti i
+**Impostazioni → Esporta → Prepara backup** crea `bonsai-backup-AAAA-MM-GG.zip`: `dati.json` con tutti i
 record, più le foto originali e le miniature. Si salva con **Condividi o salva in File**
 (meglio su iCloud Drive) o con **Scarica**; l'avviso in Oggi ricorda il backup dopo 30 giorni.
 Una foto illeggibile viene saltata e segnalata, senza bloccare il backup.
@@ -75,7 +75,7 @@ senza foto del mese. Le piante archiviate non compaiono.
 
 ## Calendario e numero sull'icona
 
-**Esporta → Calendario** crea `bonsai-calendario-AAAA-MM-GG.ics`, con un evento per ogni
+**Impostazioni → Esporta → Calendario** crea `bonsai-calendario-AAAA-MM-GG.ics`, con un evento per ogni
 attività aperta che copre tutta la finestra. Gli avvisi sono alle 9 del giorno di apertura e
 alle 9 di 7 giorni prima della chiusura. Restano fuori le attività scadute e le piante
 archiviate. Ogni evento ha un identificativo fisso e un numero di versione che cresce a ogni
@@ -87,8 +87,9 @@ e si aggiorna solo quando si usa l'app, perché non c'è un server.
 
 ## Impostazioni
 
-Da **Oggi → Impostazioni**: mesi delle foto di controllo, regole comuni (entrano nel report),
-numero sull'icona, spazio usato e versione.
+Terza voce della barra in basso. Da qui si aprono **Esporta** e **Importa**; sotto ci sono i
+mesi delle foto di controllo, le regole comuni (entrano nel report), il numero sull'icona,
+lo spazio usato e la versione. Mesi e regole si salvano appena si modificano.
 
 ## Librerie
 

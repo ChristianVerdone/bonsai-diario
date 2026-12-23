@@ -16,6 +16,8 @@ import { chiedi } from '../ui/conferma';
 import { consegna, megabyte } from '../ui/consegna';
 import { formattaData } from '../ui/date';
 import { el } from '../ui/dom';
+import { titoloSezione } from '../ui/lavori';
+import { testata } from '../ui/testata';
 import { sezioneReport } from './report';
 
 const NOMI = {
@@ -277,15 +279,16 @@ export function esporta(db: Database): HTMLElement {
   return el(
     'section',
     { className: 'compiti' },
+    testata('#/impostazioni', 'Impostazioni'),
     el('h1', { textContent: 'Esporta' }),
     sezioneReport(db),
-    el('h2', { textContent: 'Calendario' }),
+    titoloSezione('calendario', 'Calendario'),
     el('p', {
       textContent:
         'Le attività aperte come eventi, con un avviso alle 9 del giorno in cui si apre la finestra e uno 7 giorni prima che si chiuda. Conviene importarle in un calendario a parte, per esempio «Bonsai».',
     }),
     zonaCalendario,
-    el('h2', { textContent: 'Backup' }),
+    titoloSezione('backup', 'Backup'),
     el('p', {
       textContent:
         'Un unico file con tutti i dati e tutte le foto originali. È l’unica copia di sicurezza: le foto restano solo su questo telefono.',
@@ -294,20 +297,11 @@ export function esporta(db: Database): HTMLElement {
     riepilogo,
     prepara,
     zonaBackup,
-    el('h2', { textContent: 'Ripristina' }),
+    titoloSezione('ripristina', 'Ripristina'),
     el('p', {
       textContent: 'Scegli un file di backup: prima di scrivere vedrai cosa contiene.',
     }),
     scelta,
     zonaRipristino,
-    el(
-      'p',
-      {},
-      el('a', {
-        href: '#/importa',
-        className: 'link',
-        textContent: 'Importa dati (import-iniziale.json)',
-      }),
-    ),
   );
 }

@@ -13,6 +13,7 @@ import { chiedi } from '../ui/conferma';
 import { formattaFinestra } from '../ui/date';
 import { el } from '../ui/dom';
 import { etichettato, menu } from '../ui/foto';
+import { aspettoLavoro, riquadroIcona } from '../ui/lavori';
 import { ErroreModulo, modulo, nonTrovato, vai } from '../ui/modulo';
 import { testata } from '../ui/testata';
 import { etichetteAttivita, PRIORITA, TIPI_INTERVENTO } from '../ui/voci';
@@ -103,7 +104,12 @@ export async function dettaglioAttivita(
         textContent: 'Modifica',
       }),
     ),
-    el('h1', { textContent: a.titolo }),
+    el(
+      'div',
+      { className: 'lavoro' },
+      riquadroIcona(aspettoLavoro(a).icona),
+      el('h1', { textContent: a.titolo }),
+    ),
     el(
       'p',
       {},

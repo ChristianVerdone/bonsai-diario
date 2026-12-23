@@ -12,11 +12,12 @@ import { dataLocale } from '../foto/linea';
 import { consegna, megabyte } from '../ui/consegna';
 import { formattaData } from '../ui/date';
 import { el } from '../ui/dom';
+import { titoloSezione } from '../ui/lavori';
 
 const SOGLIA = 30_000_000;
 
 export function sezioneReport(db: Database): HTMLElement {
-  const sezione = el('div', {}, el('h2', { textContent: 'Report per Claude' }));
+  const sezione = el('div', {}, titoloSezione('report', 'Report per Claude'));
   void costruisci(db, sezione).catch((errore: unknown) =>
     sezione.append(el('p', { className: 'avviso', textContent: String(errore) })),
   );

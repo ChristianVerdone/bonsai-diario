@@ -671,34 +671,141 @@ dialog::backdrop {
   background: var(--superficie);
 }
 
-.lavoro-testo,
 .voce {
   display: grid;
   justify-items: start;
+  align-content: center;
   gap: 0.2rem;
   min-height: 44px;
   color: var(--testo);
   text-decoration: none;
 }
 
-.lavoro-testo {
-  grid-template-columns: 4rem minmax(0, 1fr);
+/* Il lavoro si riconosce dall'icona: è l'elemento più grande della scheda. */
+.lavoro {
+  display: flex;
+  align-items: center;
   gap: 0.8rem;
+  margin: 0;
   padding: 0.8rem 0;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.riquadro-icona {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--raggio);
+  background: var(--foglia);
+  color: var(--su-foglia);
+}
+
+.riquadro-icona .icona {
+  width: 2.25rem;
+  height: 2.25rem;
+  stroke-width: 1.6;
+}
+
+.piante-lavoro {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piante-lavoro > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  border-top: 1px solid var(--bordo);
+}
+
+.pianta-lavoro {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.6rem 0;
+  color: var(--testo);
+  text-decoration: none;
 }
 
 .francobollo {
-  width: 4rem;
+  flex: none;
+  width: 3.5rem;
   border-radius: 10px;
 }
 
 .francobollo .icona {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
-.lavori .azioni {
+.due-righe {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tondo {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+}
+
+.piante-lavoro .azioni {
+  flex-basis: 100%;
   margin-top: 0;
+}
+
+/* Icona di sezione e righe di menu */
+.titolo-sezione {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.titolo-sezione .icona {
+  color: var(--verde);
+}
+
+.riga-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 48px;
+  padding: 0.6rem 0;
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.riga-menu + .riga-menu {
+  border-top: 1px solid var(--bordo);
+}
+
+.riga-menu .voce {
+  flex: 1;
+}
+
+.riga-menu > .icona {
+  width: 1.1rem;
+  color: var(--tenue);
+}
+
+.riga-menu .riquadro-icona {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.riga-menu .riquadro-icona .icona {
+  width: 1.6rem;
+  height: 1.6rem;
 }
 
 dl + .azioni {
@@ -710,19 +817,6 @@ dl + .azioni {
   margin-top: 1.75rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--bordo);
-}
-
-.riga-foto {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 48px;
-  color: var(--testo);
-  text-decoration: none;
-}
-
-.riga-foto .icona {
-  color: var(--verde);
 }
 
 .strisce {

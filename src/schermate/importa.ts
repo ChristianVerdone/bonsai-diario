@@ -142,7 +142,7 @@ export function importa(db: Database): HTMLElement {
   return el(
     'section',
     {},
-    testata('#/esporta', 'Esporta'),
+    testata('#/impostazioni', 'Impostazioni'),
     el('h1', { textContent: 'Importa' }),
     el('p', {
       textContent:

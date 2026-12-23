@@ -117,13 +117,16 @@ Provata sull’iPhone e confermata dall’utente: tutto funziona. Versione 0.6.0
 
 ## Fase 6
 
-Da provare sull’iPhone. Versione 0.7.0: file calendario `.ics`, numero sull’icona, Impostazioni.
+Da provare sull’iPhone. Versione 0.8.0: file calendario `.ics`, numero sull’icona, Impostazioni,
+lavori riconoscibili dall’icona.
 
 | Prova                                                                    | Esito      | Note                                                                                            |
 | ------------------------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------- |
-| La versione 0.7.0 compare in fondo a Oggi                                | Da provare | Chiudere e riaprire l’app                                                                       |
-| Oggi mostra la foto della pianta accanto a ogni attività                 | Da provare | Senza foto compare una foglia                                                                   |
+| La versione 0.8.0 compare in fondo a Oggi                                | Da provare | Chiudere e riaprire l’app                                                                       |
+| Oggi raggruppa per lavoro: icona grande, poi foto e nome delle piante    | Da provare | Senza foto compare una foglia                                                                   |
 | Nella scheda pianta le attività vengono per prime e le sezioni si aprono | Da provare |                                                                                                 |
+| Le icone dei lavori si capiscono al volo                                 | Da provare | Segnare quelle poco chiare                                                                      |
+| Impostazioni (ingranaggio) apre Esporta e Importa                        | Da provare |                                                                                                 |
 | Impostazioni: mesi e regole restano dopo aver chiuso e riaperto l’app    | Da provare |                                                                                                 |
 | Impostazioni → Attiva il numero: compare sull’icona                      | Da provare | Serve un’attività con la finestra aperta. Se il pulsante non c’è e leggi "Attivo", va bene così |
 | Il file `.ics` si apre e il calendario propone di aggiungere gli eventi  | Da provare |                                                                                                 |
@@ -137,7 +140,7 @@ Da provare sull’iPhone. Versione 0.7.0: file calendario `.ics`, numero sull’
 1. Nel Calendario di iPhone crea un calendario nuovo, "Bonsai": se qualcosa va storto si
    cancella quello e basta.
 2. Nell’app crea un’attività di prova con la finestra **da domani a tra 9 giorni**.
-3. Esporta → Calendario → **Condividi o salva in File**, poi apri il file da File e aggiungi
+3. Impostazioni → Esporta → Calendario → **Condividi o salva in File**, poi apri il file da File e aggiungi
    gli eventi al calendario "Bonsai". Se vedi solo un’anteprima,
    manda il file a te stesso per email e aprilo da Mail. Annota quale strada funziona.
 4. Domani alle 9 deve arrivare l’avviso di apertura, dopodomani alle 9 "Mancano 7 giorni".

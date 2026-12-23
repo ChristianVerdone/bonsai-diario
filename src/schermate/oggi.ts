@@ -4,12 +4,13 @@ import type { Attivita } from '../db/tipi';
 import { agenda, fotoDovute } from '../diario/agenda';
 import { statoBackup } from '../export/promemoria';
 import { dataLocale, ultimePerPianta } from '../foto/linea';
-import { formattaData, formattaFinestra } from '../ui/date';
+import { dataBreve, formattaData } from '../ui/date';
 import { eInstallata, eIphone } from '../ui/dispositivo';
 import { el } from '../ui/dom';
 import { riquadroFoto } from '../ui/foto';
-import { icona } from '../ui/icone';
-import { etichetteAttivita } from '../ui/voci';
+import { icona, type Icona } from '../ui/icone';
+import { aspettoLavoro, riquadroIcona } from '../ui/lavori';
+import { etichetta, PRIORITA, TIPI_INTERVENTO } from '../ui/voci';
 import { rimanda, salta } from './attivita';
 
 export async function oggi(
@@ -39,82 +40,120 @@ export async function oggi(
       onclick,
     });
 
-  const fatta = (a: Attivita) =>
-    el('a', {
-      href: `#/attivita/${a.id}/fatta`,
-      className: 'pulsante',
-      textContent: 'Fatta',
-    });
+  const foglio = (piantaId: string) =>
+    riquadroFoto(ultime.get(piantaId)?.miniatura, segnale, 'francobollo');
 
-  const lavoro = (a: Attivita, ...azioni: Node[]) =>
+  const fatta = (a: Attivita, lavoro: string) =>
     el(
+      'a',
+      {
+        href: `#/attivita/${a.id}/fatta`,
+        className: 'pulsante tondo',
+        ariaLabel: `Fatta: ${lavoro}, ${nomi.get(a.piantaId) ?? ''}`,
+      },
+      icona('fatto'),
+    );
+
+  /** Una scheda per lavoro: icona e nome una volta sola, poi le piante. */
+  const scheda = (disegno: Icona, nome: string, righe: HTMLElement[]) =>
+    el(
+      'li',
+      {},
+      el('h3', { className: 'lavoro' }, riquadroIcona(disegno), nome),
+      el('ul', { className: 'piante-lavoro' }, ...righe),
+    );
+
+  type Opzioni = { quando: (a: Attivita) => string; azioni?: 'fatta' | 'tutte' };
+
+  function riga(a: Attivita, lavoro: string, simili: Attivita[], opzioni: Opzioni) {
+    // Il titolo serve solo se icona e pianta non bastano a capire di che si tratta.
+    const ambigua =
+      lavoro === TIPI_INTERVENTO.altro ||
+      simili.filter((s) => s.piantaId === a.piantaId).length > 1;
+    return el(
       'li',
       {},
       el(
         'a',
-        { href: `#/attivita/${a.id}`, className: 'lavoro-testo' },
-        riquadroFoto(ultime.get(a.piantaId)?.miniatura, segnale, 'francobollo'),
+        { href: `#/attivita/${a.id}`, className: 'pianta-lavoro' },
+        foglio(a.piantaId),
         el(
           'span',
           { className: 'voce' },
-          el('strong', { textContent: a.titolo }),
-          el('span', { textContent: nomi.get(a.piantaId) ?? '' }),
-          el('span', {
-            className: 'tenue',
-            textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
-          }),
-          ...(a.condizione
-            ? [el('span', { className: 'tenue', textContent: a.condizione })]
+          el('strong', { textContent: nomi.get(a.piantaId) ?? '' }),
+          ...(ambigua
+            ? [el('span', { className: 'due-righe', textContent: a.titolo })]
             : []),
-          etichetteAttivita(a, data),
+          el('span', { className: 'tenue', textContent: opzioni.quando(a) }),
+          ...(a.priorita === 1 ? [etichetta(PRIORITA[1], 'salute')] : []),
         ),
       ),
-      ...(azioni.length ? [el('div', { className: 'azioni' }, ...azioni)] : []),
+      ...(opzioni.azioni ? [fatta(a, lavoro)] : []),
+      ...(opzioni.azioni === 'tutte'
+        ? [
+            el(
+              'div',
+              { className: 'azioni' },
+              bottone('Rimanda', () => poi(rimanda(db, a))),
+              bottone('Salta', () => poi(salta(db, a))),
+            ),
+          ]
+        : []),
     );
+  }
 
-  const gruppo = (titolo: string, voci: HTMLElement[]) =>
-    voci.length
+  const gruppo = (titolo: string, quante: number, schede: HTMLElement[]) =>
+    quante
       ? [
-          el('h2', { textContent: `${titolo} (${voci.length})` }),
-          el('ul', { className: 'lavori' }, ...voci),
+          el('h2', { textContent: `${titolo} (${quante})` }),
+          el('ul', { className: 'lavori' }, ...schede),
         ]
       : [];
 
-  const elenchi = [
-    ...gruppo(
-      'Scadute',
-      scadute.map((a) =>
-        lavoro(
-          a,
-          fatta(a),
-          bottone('Rimanda', () => poi(rimanda(db, a))),
-          bottone('Salta', () => poi(salta(db, a))),
+  // I gruppi restano nell'ordine dell'agenda: per primo quello con il lavoro più urgente.
+  const perLavoro = (titolo: string, elenco: Attivita[], opzioni: Opzioni) =>
+    gruppo(
+      titolo,
+      elenco.length,
+      [...Map.groupBy(elenco, (a) => aspettoLavoro(a).nome)].map(([nome, simili]) =>
+        scheda(
+          aspettoLavoro(simili[0]!).icona,
+          nome,
+          simili.map((a) => riga(a, nome, simili, opzioni)),
         ),
       ),
-    ),
-    ...gruppo(
-      'Da fare ora',
-      aperte.map((a) => lavoro(a, fatta(a))),
-    ),
-    ...gruppo(
-      'In apertura',
-      inApertura.map((a) => lavoro(a)),
-    ),
-    ...gruppo(
-      'Foto di controllo',
-      daFotografare.map((p) =>
-        el(
-          'li',
-          {},
+    );
+
+  const elenchi = [
+    ...perLavoro('Scadute', scadute, {
+      quando: (a) => `Scaduta il ${dataBreve(a.finestraFine, data)}`,
+      azioni: 'tutte',
+    }),
+    ...perLavoro('Da fare ora', aperte, {
+      quando: (a) => `Entro il ${dataBreve(a.finestraFine, data)}`,
+      azioni: 'fatta',
+    }),
+    ...perLavoro('In apertura', inApertura, {
+      quando: (a) => `Dal ${dataBreve(a.finestraInizio, data)}`,
+    }),
+    ...gruppo('Foto di controllo', daFotografare.length, [
+      scheda(
+        'fotocamera',
+        'Da fotografare',
+        daFotografare.map((p) =>
           el(
-            'a',
-            { href: `#/piante/${p.id}/fotocamera`, className: 'riga-foto' },
-            icona('fotocamera'),
-            p.nome,
+            'li',
+            {},
+            el(
+              'a',
+              { href: `#/piante/${p.id}/fotocamera`, className: 'pianta-lavoro' },
+              foglio(p.id),
+              el('strong', { textContent: p.nome }),
+            ),
           ),
         ),
       ),
-    ),
+    ]),
   ];
 
   const sezione = el(
@@ -124,9 +163,8 @@ export async function oggi(
       'div',
       { className: 'intestazione' },
       el('h1', { textContent: 'Oggi' }),
-      el('a', { href: '#/impostazioni', className: 'link', textContent: 'Impostazioni' }),
+      el('span', { className: 'tenue', textContent: formattaData(data) }),
     ),
-    el('p', { className: 'tenue', textContent: formattaData(data) }),
   );
 
   if (eIphone() && !eInstallata()) {

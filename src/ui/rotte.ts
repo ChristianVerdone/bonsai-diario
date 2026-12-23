@@ -42,10 +42,9 @@ export function leggiRotta(hash: string): Rotta {
 }
 
 /** La voce della barra in basso da evidenziare. */
-export function sezioneDi({ nome }: Rotta): 'oggi' | 'piante' | 'esporta' {
-  if (nome === 'esporta' || nome === 'importa') return 'esporta';
-  if (['oggi', 'impostazioni', 'prove'].includes(nome) || nome.startsWith('attivita')) {
-    return 'oggi';
+export function sezioneDi({ nome }: Rotta): 'oggi' | 'piante' | 'impostazioni' {
+  if (['impostazioni', 'esporta', 'importa', 'prove'].includes(nome)) {
+    return 'impostazioni';
   }
-  return 'piante';
+  return nome === 'oggi' || nome.startsWith('attivita') ? 'oggi' : 'piante';
 }

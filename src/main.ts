@@ -31,7 +31,7 @@ navigator.storage?.persist?.().catch(() => {});
 const ICONE: Record<string, Icona> = {
   oggi: 'calendario',
   piante: 'foglia',
-  esporta: 'esporta',
+  impostazioni: 'ingranaggio',
 };
 for (const link of document.querySelectorAll<HTMLAnchorElement>('.barra a')) {
   link.prepend(icona(ICONE[sezioneDi(leggiRotta(link.hash))]!));

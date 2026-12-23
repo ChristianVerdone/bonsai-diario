@@ -47,8 +47,8 @@ describe('leggiRotta', () => {
 
   it('evidenzia la sezione giusta', () => {
     expect(sezioneDi(leggiRotta('#/piante/abc'))).toBe('piante');
-    expect(sezioneDi(leggiRotta('#/importa'))).toBe('esporta');
-    expect(sezioneDi(leggiRotta('#/impostazioni'))).toBe('oggi');
-    expect(sezioneDi(leggiRotta('#/prove'))).toBe('oggi');
+    for (const hash of ['#/impostazioni', '#/esporta', '#/importa', '#/prove']) {
+      expect(sezioneDi(leggiRotta(hash))).toBe('impostazioni');
+    }
   });
 });
