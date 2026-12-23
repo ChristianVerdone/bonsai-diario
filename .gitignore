@@ -4,6 +4,10 @@ dev-dist/
 .env*
 *.stackdump
 
+# Skill e agenti di Impeccable: si reinstallano con `npx impeccable install`
+/.claude/skills/
+/.claude/agents/
+
 # Dati personali: non devono mai finire nel repository pubblico
 PIANO-SVILUPPO-APP.md
 import-iniziale*.json
