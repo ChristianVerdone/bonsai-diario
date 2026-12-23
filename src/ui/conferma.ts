@@ -10,7 +10,7 @@ export function chiedi(
 ): Promise<string | null> {
   const dialogo = el(
     'dialog',
-    {},
+    { ariaLabel: titolo },
     el(
       'form',
       { method: 'dialog' },
@@ -23,7 +23,13 @@ export function chiedi(
           className: s.pericolo ? 'pericolo' : '',
         }),
       ),
-      el('button', { value: '', textContent: 'Annulla', className: 'secondario' }),
+      el('button', {
+        value: '',
+        textContent: 'Annulla',
+        className: 'secondario',
+        // Se una scelta cancella dati, Invio non deve bastare a confermarla.
+        autofocus: scelte.some((s) => s.pericolo),
+      }),
     ),
   );
   document.body.append(dialogo);

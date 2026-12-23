@@ -114,3 +114,34 @@ Provata sull’iPhone e confermata dall’utente: tutto funziona. Versione 0.6.0
 5. Nell’app: Esporta → **Importa il piano di Claude**, scegli il file o incolla il testo.
 6. Se l’app mostra errori, copiali a Claude: indicano il campo da correggere.
 7. Se durante "Prepara report" l’app si ricarica da sola, segnalalo.
+
+## Fase 6
+
+Da provare sull’iPhone. Versione 0.7.0: file calendario `.ics`, numero sull’icona, Impostazioni.
+
+| Prova                                                                    | Esito      | Note                                                                                            |
+| ------------------------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------- |
+| La versione 0.7.0 compare in fondo a Oggi                                | Da provare | Chiudere e riaprire l’app                                                                       |
+| Oggi mostra la foto della pianta accanto a ogni attività                 | Da provare | Senza foto compare una foglia                                                                   |
+| Nella scheda pianta le attività vengono per prime e le sezioni si aprono | Da provare |                                                                                                 |
+| Impostazioni: mesi e regole restano dopo aver chiuso e riaperto l’app    | Da provare |                                                                                                 |
+| Impostazioni → Attiva il numero: compare sull’icona                      | Da provare | Serve un’attività con la finestra aperta. Se il pulsante non c’è e leggi "Attivo", va bene così |
+| Il file `.ics` si apre e il calendario propone di aggiungere gli eventi  | Da provare |                                                                                                 |
+| Gli eventi coprono la finestra giusta, ultimo giorno compreso            | Da provare |                                                                                                 |
+| L’avviso di apertura arriva alle 9                                       | Da provare | È il "Fatto quando" della fase                                                                  |
+| L’avviso "Mancano 7 giorni" arriva alle 9                                | Da provare | È il "Fatto quando" della fase                                                                  |
+| Dopo Rimanda e una nuova esportazione l’evento si sposta, senza doppioni | Da provare |                                                                                                 |
+
+### Come fare la prova
+
+1. Nel Calendario di iPhone crea un calendario nuovo, "Bonsai": se qualcosa va storto si
+   cancella quello e basta.
+2. Nell’app crea un’attività di prova con la finestra **da domani a tra 9 giorni**.
+3. Esporta → Calendario → **Condividi o salva in File**, poi apri il file da File e aggiungi
+   gli eventi al calendario "Bonsai". Se vedi solo un’anteprima,
+   manda il file a te stesso per email e aprilo da Mail. Annota quale strada funziona.
+4. Domani alle 9 deve arrivare l’avviso di apertura, dopodomani alle 9 "Mancano 7 giorni".
+5. Poi tocca **Rimanda** sull’attività di prova, esporta e importa di nuovo: l’evento deve
+   spostarsi. Se ne compaiono due, segnalalo.
+6. Per il numero sull’icona crea un’attività con la finestra già aperta, poi chiudi l’app.
+7. Alla fine elimina le attività di prova.

@@ -73,6 +73,23 @@ senza foto del mese. Le piante archiviate non compaiono.
   e lascia almeno 14 giorni per farlo; «All'anno prossimo» sposta l'intera finestra.
 - **Salta** la toglie da Oggi; dal dettaglio si può riaprire.
 
+## Calendario e numero sull'icona
+
+**Esporta → Calendario** crea `bonsai-calendario-AAAA-MM-GG.ics`, con un evento per ogni
+attività aperta che copre tutta la finestra. Gli avvisi sono alle 9 del giorno di apertura e
+alle 9 di 7 giorni prima della chiusura. Restano fuori le attività scadute e le piante
+archiviate. Ogni evento ha un identificativo fisso e un numero di versione che cresce a ogni
+modifica: servono al calendario per aggiornare l'evento invece di duplicarlo. Le attività
+fatte o saltate vanno cancellate a mano dal calendario.
+
+Il numero sull'icona conta le attività con la finestra aperta. Si attiva da **Impostazioni**
+e si aggiorna solo quando si usa l'app, perché non c'è un server.
+
+## Impostazioni
+
+Da **Oggi → Impostazioni**: mesi delle foto di controllo, regole comuni (entrano nel report),
+numero sull'icona, spazio usato e versione.
+
 ## Librerie
 
 | Libreria          | Motivo                                       |
@@ -88,6 +105,7 @@ senza foto del mese. Le piante archiviate non compaiono.
 | Condivisione dello ZIP              | Funziona su iPhone (Chrome su Android non la permette)                                          |
 | Claude legge le foto dentro lo ZIP  | Sì, verificato il 14/12/2026                                                                    |
 | Archiviazione persistente su iPhone | Concessa. Secondo WebKit il limite di 7 giorni riguarda Safari, non le app sulla schermata Home |
+| Importazione del file `.ics`        | Da provare su iPhone: apertura, avviso di chiusura, aggiornamento senza doppioni                |
 | Badge sull'icona                    | Impostato senza errori con il permesso notifiche; comparsa sull'icona da confermare             |
 | Orientamento delle foto             | Corretto con `imageOrientation: 'from-image'`                                                   |
 | Risoluzione della fotocamera        | Senza richieste esplicite dà 480×640: dalla 0.3.0 l’app chiede 4032×3024; da verificare         |

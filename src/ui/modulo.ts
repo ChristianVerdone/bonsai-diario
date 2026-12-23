@@ -37,7 +37,7 @@ export function modulo({ indietro, titolo, campi, salva, elimina }: Modulo) {
   const eliminazione = elimina
     ? el('button', {
         type: 'button',
-        className: 'pericolo',
+        className: 'secondario pericolo',
         textContent: 'Elimina',
         onclick: async () => {
           const scelta = await chiedi(elimina.domanda, elimina.testo, [

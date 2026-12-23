@@ -8,8 +8,8 @@ export const megabyte = (byte: number) =>
 /** I pulsanti e la riga dell'esito. `fatto` si chiama solo se il file è partito. */
 export function consegna(
   file: File,
-  cosa: 'Backup' | 'Report',
-  fatto: () => unknown,
+  cosa: 'Backup' | 'Report' | 'Calendario',
+  fatto: () => unknown = () => {},
 ): HTMLElement[] {
   const puoCondividere = !!navigator.canShare?.({ files: [file] });
   const esito = el('p', { ariaLive: 'polite' });

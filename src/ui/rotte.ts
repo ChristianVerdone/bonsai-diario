@@ -1,5 +1,5 @@
 export type Rotta =
-  | { nome: 'oggi' | 'piante' | 'esporta' | 'prove' | 'importa' | 'pianta-nuova' }
+  | { nome: 'oggi' | (typeof FISSE)[keyof typeof FISSE] }
   | { nome: 'pianta' | `pianta-${Parte}`; id: string }
   | {
       nome: 'intervento' | 'misura' | 'attivita' | 'attivita-modifica' | 'attivita-fatta';
@@ -14,6 +14,7 @@ const FISSE = {
   '#/piante/nuova': 'pianta-nuova',
   '#/esporta': 'esporta',
   '#/importa': 'importa',
+  '#/impostazioni': 'impostazioni',
   '#/prove': 'prove',
 } as const;
 
@@ -43,6 +44,8 @@ export function leggiRotta(hash: string): Rotta {
 /** La voce della barra in basso da evidenziare. */
 export function sezioneDi({ nome }: Rotta): 'oggi' | 'piante' | 'esporta' {
   if (nome === 'esporta' || nome === 'importa') return 'esporta';
-  if (nome === 'oggi' || nome === 'prove' || nome.startsWith('attivita')) return 'oggi';
+  if (['oggi', 'impostazioni', 'prove'].includes(nome) || nome.startsWith('attivita')) {
+    return 'oggi';
+  }
   return 'piante';
 }

@@ -20,6 +20,7 @@ export function importa(db: Database): HTMLElement {
   const scelta = el('input', {
     type: 'file',
     accept: '.json,application/json,text/plain',
+    ariaLabel: 'File da importare',
   });
 
   const errore = (righe: string[]) =>

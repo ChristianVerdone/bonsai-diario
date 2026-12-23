@@ -1,6 +1,7 @@
-// Esporta: report per Claude, backup completo e ripristino.
+// Esporta: report per Claude, calendario, backup completo e ripristino.
 import { aggiornaImpostazioni, leggiImpostazioni, type Database } from '../db/database';
 import { creaBackup, stimaBackup, type EsitoBackup } from '../export/backup';
+import { creaCalendario, nomeCalendario } from '../export/calendario';
 import { giorniTra } from '../export/promemoria';
 import { dataLocale } from '../foto/linea';
 import {
@@ -33,7 +34,6 @@ const messaggioErrore = (errore: unknown) =>
 export function esporta(db: Database): HTMLElement {
   const zonaBackup = el('div', { ariaLive: 'polite' });
   const zonaRipristino = el('div', { ariaLive: 'polite' });
-  const zonaArchivio = el('p', { className: 'tenue' });
   const ultimo = el('p', { className: 'tenue' });
 
   async function mostraUltimo(): Promise<void> {
@@ -231,7 +231,7 @@ export function esporta(db: Database): HTMLElement {
   }
 
   // Nessun filtro `accept`: su iPhone un filtro troppo stretto rende i file non selezionabili.
-  const scelta = el('input', { type: 'file' });
+  const scelta = el('input', { type: 'file', ariaLabel: 'File di backup' });
   scelta.onchange = () => {
     const file = scelta.files?.[0];
     if (!file) return;
@@ -244,26 +244,47 @@ export function esporta(db: Database): HTMLElement {
       .catch((e: unknown) => errore(messaggioErrore(e)));
   };
 
-  // ----- Archiviazione -----
-  void (async () => {
-    const persistente = await navigator.storage?.persisted?.().catch(() => undefined);
-    const stima = await navigator.storage?.estimate?.().catch(() => undefined);
-    const parti = [
-      persistente === undefined
-        ? undefined
-        : persistente
-          ? 'Il telefono ha promesso di non cancellare i dati.'
-          : 'Il telefono non ha promesso di conservare i dati: fai il backup con regolarità.',
-      stima?.usage !== undefined ? `Spazio usato: ${megabyte(stima.usage)}.` : undefined,
-    ].filter(Boolean);
-    zonaArchivio.textContent = parti.join(' ');
-  })();
+  // ----- Calendario -----
+  const zonaCalendario = el('div');
+  void Promise.all([db.getAll('attivita'), db.getAll('piante')])
+    .then(([attivita, piante]) => {
+      const oggi = dataLocale();
+      const { testo, eventi } = creaCalendario(attivita, piante, oggi);
+      if (!eventi) {
+        zonaCalendario.replaceChildren(
+          el('p', {
+            className: 'tenue',
+            textContent: 'Per ora non ci sono attività aperte.',
+          }),
+        );
+        return;
+      }
+      const file = new File([testo], nomeCalendario(oggi), { type: 'text/calendar' });
+      zonaCalendario.replaceChildren(
+        el('p', {
+          className: 'tenue',
+          textContent: `Nel file: ${eventi} attività. Il calendario non si aggiorna da solo: se cambi le attività, esporta di nuovo. Quelle fatte o saltate restano nel calendario finché non le cancelli.`,
+        }),
+        ...consegna(file, 'Calendario'),
+      );
+    })
+    .catch((e: unknown) =>
+      zonaCalendario.replaceChildren(
+        el('p', { className: 'avviso', role: 'alert', textContent: messaggioErrore(e) }),
+      ),
+    );
 
   return el(
     'section',
-    {},
+    { className: 'compiti' },
     el('h1', { textContent: 'Esporta' }),
     sezioneReport(db),
+    el('h2', { textContent: 'Calendario' }),
+    el('p', {
+      textContent:
+        'Le attività aperte come eventi, con un avviso alle 9 del giorno in cui si apre la finestra e uno 7 giorni prima che si chiuda. Conviene importarle in un calendario a parte, per esempio «Bonsai».',
+    }),
+    zonaCalendario,
     el('h2', { textContent: 'Backup' }),
     el('p', {
       textContent:
@@ -279,8 +300,6 @@ export function esporta(db: Database): HTMLElement {
     }),
     scelta,
     zonaRipristino,
-    el('h2', { textContent: 'Archiviazione' }),
-    zonaArchivio,
     el(
       'p',
       {},

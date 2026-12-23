@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Foto } from '../db/tipi';
-import { coppiaIniziale, dataLocale, ordina, raggruppa, stagione } from './linea';
+import {
+  coppiaIniziale,
+  dataLocale,
+  ordina,
+  raggruppa,
+  stagione,
+  ultimePerPianta,
+} from './linea';
 
 const foto = (id: string, data: string, extra: Partial<Foto> = {}): Foto => ({
   id,
@@ -90,5 +97,20 @@ describe('coppiaIniziale', () => {
 
   it('con una sola foto non c’è confronto', () => {
     expect(coppiaIniziale([foto('a', '2027-01-01')])).toBeNull();
+  });
+});
+
+describe('ultimePerPianta', () => {
+  it('tiene la foto più recente di ogni pianta', () => {
+    const ultime = ultimePerPianta([
+      foto('a', '2026-01-01'),
+      foto('b', '2027-01-01'),
+      foto('c', '2026-06-01'),
+      foto('d', '2025-01-01', { piantaId: 'p2' }),
+    ]);
+    expect([...ultime].map(([pianta, f]) => [pianta, f.id]).sort()).toEqual([
+      ['p1', 'b'],
+      ['p2', 'd'],
+    ]);
   });
 });

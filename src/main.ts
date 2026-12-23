@@ -5,6 +5,7 @@ import { confronto } from './schermate/confronto';
 import { esporta } from './schermate/esporta';
 import { fotocamera } from './schermate/fotocamera';
 import { importa } from './schermate/importa';
+import { impostazioni } from './schermate/impostazioni';
 import {
   completaAttivita,
   modificaIntervento,
@@ -17,6 +18,7 @@ import { oggi } from './schermate/oggi';
 import { schedaPianta } from './schermate/pianta';
 import { elencoPiante } from './schermate/piante';
 import { prove } from './schermate/prove';
+import { aggiornaBadge } from './ui/badge';
 import { el } from './ui/dom';
 import { icona, type Icona } from './ui/icone';
 import { leggiRotta, sezioneDi, type Rotta } from './ui/rotte';
@@ -47,9 +49,11 @@ async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
   switch (rotta.nome) {
     case 'prove':
       return prove();
+    case 'impostazioni':
+      return impostazioni(await database);
     case 'oggi':
       daOggi = true;
-      return oggi(await database, ridisegna);
+      return oggi(await database, ridisegna, segnale);
     case 'esporta':
       return esporta(await database);
     case 'piante':
@@ -91,6 +95,9 @@ async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
 // Alla schermata successiva si annulla: spegne la fotocamera e libera le immagini.
 let corrente: AbortController | undefined;
 
+// Il numero sull'icona è un di più: se il telefono lo rifiuta, l'app va avanti.
+const badge = () => void database.then(aggiornaBadge).catch(() => {});
+
 async function mostra(): Promise<void> {
   corrente?.abort();
   const { signal } = (corrente = new AbortController());
@@ -113,6 +120,9 @@ async function mostra(): Promise<void> {
   // Se nel frattempo si è cambiata schermata, questo risultato è vecchio.
   if (signal.aborted) return;
   schermata.replaceChildren(nodo);
+  badge();
+  // Chi usa tastiera o VoiceOver riparte dall'inizio della schermata nuova.
+  schermata.focus({ preventScroll: true });
   scrollTo(0, 0);
   nodo.querySelector('[data-mostra]')?.scrollIntoView();
 }
@@ -120,6 +130,7 @@ async function mostra(): Promise<void> {
 addEventListener('hashchange', () => void mostra());
 // L'app installata resta aperta per giorni: tornando in primo piano Oggi si aggiorna.
 document.addEventListener('visibilitychange', () => {
+  badge();
   if (!document.hidden && leggiRotta(location.hash).nome === 'oggi') void mostra();
 });
 void mostra();

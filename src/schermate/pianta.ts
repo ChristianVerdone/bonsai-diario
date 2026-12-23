@@ -153,7 +153,9 @@ export async function schedaPianta(
 
   /** Una delle sezioni che cambiano: segnata se va portata in vista. */
   const mobile = (nome: Sezione, titolo: string, ...contenuto: Node[]) => {
-    const nodo = sezione(titolo, mostra === nome, ...contenuto);
+    // I lavori da fare si vedono subito, se non si torna da un'altra sezione.
+    const lavori = nome === 'attivita' && !mostra && aperte.length > 0;
+    const nodo = sezione(titolo, mostra === nome || lavori, ...contenuto);
     if (mostra === nome) nodo.dataset['mostra'] = '';
     return nodo;
   };
@@ -212,61 +214,69 @@ export async function schedaPianta(
       azione('intervento', 'piu', 'Nuovo intervento', 'secondario'),
       azione('misura', 'piu', 'Nuova misura', 'secondario'),
     ),
-    sezione(
-      'Dati',
-      !mostra,
-      elencoVoci([
-        ['Specie', pianta.specie],
-        ['Stile', pianta.stile],
-        ['Gruppo', pianta.gruppo],
-        ['Vaso attuale', pianta.vaso],
-      ]),
+    // Prima quello che cambia, poi l'anagrafica.
+    el(
+      'div',
+      { className: 'sezioni' },
+      mobile(
+        'attivita',
+        `Attività (${aperte.length})`,
+        aperte.length
+          ? storico(aperte.map(voceAttivita))
+          : testo(undefined, 'Nessuna attività da fare.'),
+        ...(concluse.length
+          ? [
+              sezione(
+                `Concluse (${concluse.length})`,
+                false,
+                storico(concluse.map(voceAttivita)),
+              ),
+            ]
+          : []),
+        el('a', {
+          href: `#/piante/${id}/attivita`,
+          className: 'link',
+          textContent: 'Aggiungi un’attività',
+        }),
+      ),
+      mobile(
+        'diario',
+        `Diario (${interventi.length})`,
+        interventi.length
+          ? storico(interventi.map((i) => voceDiario(i, perId, segnale)))
+          : testo(undefined, 'Ancora nessuna voce.'),
+      ),
+      mobile(
+        'misure',
+        `Misure (${misure.length})`,
+        vociMisura.length ? storico(vociMisura) : testo(undefined, 'Nessuna misura.'),
+      ),
     ),
-    sezione(
-      'Obiettivi di styling',
-      false,
-      testo(pianta.obiettiviStyling, 'Non ancora definiti.'),
+    el(
+      'div',
+      { className: 'sezioni' },
+      sezione(
+        'Dati',
+        !mostra && !aperte.length,
+        elencoVoci([
+          ['Specie', pianta.specie],
+          ['Stile', pianta.stile],
+          ['Gruppo', pianta.gruppo],
+          ['Vaso attuale', pianta.vaso],
+        ]),
+      ),
+      sezione(
+        'Obiettivi di styling',
+        false,
+        testo(pianta.obiettiviStyling, 'Non ancora definiti.'),
+      ),
+      sezione(
+        'Cura',
+        false,
+        cura.length ? elencoVoci(cura) : testo(undefined, 'Nessuna indicazione.'),
+      ),
+      sezione('Note', false, testo(pianta.note, 'Nessuna nota.')),
     ),
-    sezione(
-      'Cura',
-      false,
-      cura.length ? elencoVoci(cura) : testo(undefined, 'Nessuna indicazione.'),
-    ),
-    mobile(
-      'attivita',
-      `Attività (${aperte.length})`,
-      aperte.length
-        ? storico(aperte.map(voceAttivita))
-        : testo(undefined, 'Nessuna attività da fare.'),
-      ...(concluse.length
-        ? [
-            sezione(
-              `Concluse (${concluse.length})`,
-              false,
-              storico(concluse.map(voceAttivita)),
-            ),
-          ]
-        : []),
-      el('a', {
-        href: `#/piante/${id}/attivita`,
-        className: 'link',
-        textContent: 'Aggiungi un’attività',
-      }),
-    ),
-    mobile(
-      'diario',
-      `Diario (${interventi.length})`,
-      interventi.length
-        ? storico(interventi.map((i) => voceDiario(i, perId, segnale)))
-        : testo(undefined, 'Ancora nessuna voce.'),
-    ),
-    mobile(
-      'misure',
-      `Misure (${misure.length})`,
-      vociMisura.length ? storico(vociMisura) : testo(undefined, 'Nessuna misura.'),
-    ),
-    sezione('Note', false, testo(pianta.note, 'Nessuna nota.')),
-    el('p', {}),
     el('button', {
       type: 'button',
       className: 'secondario',
@@ -275,7 +285,7 @@ export async function schedaPianta(
     }),
     el('button', {
       type: 'button',
-      className: 'pericolo',
+      className: 'secondario pericolo',
       textContent: 'Elimina',
       onclick: () => void elimina(),
     }),

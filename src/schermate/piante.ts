@@ -1,7 +1,6 @@
 import type { Database } from '../db/database';
-import type { Foto } from '../db/tipi';
 import { daFare } from '../diario/agenda';
-import { dataLocale, ordina } from '../foto/linea';
+import { dataLocale, ultimePerPianta } from '../foto/linea';
 import { el } from '../ui/dom';
 import { riquadroFoto } from '../ui/foto';
 import { icona } from '../ui/icone';
@@ -27,10 +26,7 @@ export async function elencoPiante(
       urgenti.add(a.piantaId);
     }
   }
-  const ultima = new Map<string, Foto>();
-  for (const f of ordina(foto)) {
-    if (!ultima.has(f.piantaId)) ultima.set(f.piantaId, f);
-  }
+  const ultima = ultimePerPianta(foto);
 
   const intestazione = el(
     'div',
@@ -81,11 +77,11 @@ export async function elencoPiante(
           'span',
           { className: 'card-testo' },
           el('strong', { textContent: pianta.nome }),
+          el('span', { className: 'tenue gruppo', textContent: pianta.gruppo }),
           el(
             'span',
             { className: 'etichette' },
             ...(urgenti.has(pianta.id) ? [etichetta('Salute', 'salute')] : []),
-            etichetta(pianta.gruppo),
             ...(n ? [etichetta(`${n} attività`, 'info')] : []),
           ),
         ),

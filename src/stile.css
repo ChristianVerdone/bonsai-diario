@@ -9,6 +9,7 @@
   --foglia: #cfe8c6;
   --su-foglia: #1d5a2b;
   --bordo: #d3e3cd;
+  --bordo-campo: #738876;
   --salute: #ffe2c2;
   --su-salute: #7a3d00;
   --info: #d8ebfa;
@@ -34,6 +35,7 @@
     --foglia: #264a2c;
     --su-foglia: #b9e2ba;
     --bordo: #2c4230;
+    --bordo-campo: #748f79;
     --salute: #4d2f0c;
     --su-salute: #ffd29a;
     --info: #10324d;
@@ -63,6 +65,11 @@ main {
   outline: none;
 }
 
+h1,
+h2 {
+  text-wrap: balance;
+}
+
 h1 {
   margin: 0.75rem 0;
   font-size: 1.75rem;
@@ -72,6 +79,16 @@ h1 {
 h2 {
   margin: 1.5rem 0 0.5rem;
   font-size: 1.15rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
+/* Riceve il focus a ogni cambio di schermata, ma non è un comando. */
+main:focus-visible {
+  outline: none;
 }
 
 [hidden] {
@@ -144,6 +161,12 @@ button,
   color: var(--su-pericolo);
 }
 
+/* Distruttiva ma non principale: il rosso pieno resta alla conferma. */
+.secondario.pericolo {
+  background: var(--superficie);
+  color: var(--pericolo);
+}
+
 button:active,
 .pulsante:active,
 .card:active {
@@ -164,7 +187,7 @@ textarea {
   min-height: 44px;
   margin: 0.25rem 0 0.75rem;
   padding: 0.5rem 0.75rem;
-  border: 1.5px solid var(--bordo);
+  border: 1.5px solid var(--bordo-campo);
   border-radius: 12px;
   background: var(--superficie);
   color: var(--testo);
@@ -178,7 +201,20 @@ textarea {
 input[type='file'] {
   min-height: 44px;
   max-width: 100%;
+  color: var(--tenue);
   font: inherit;
+}
+
+::file-selector-button {
+  min-height: 44px;
+  margin-right: 0.75rem;
+  padding: 0.5rem 1.15rem;
+  border: 1.5px solid var(--bordo);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--testo);
+  font: inherit;
+  font-weight: 600;
 }
 
 input[type='range'] {
@@ -194,6 +230,7 @@ label {
 
 .ricerca {
   position: relative;
+  margin-bottom: 1rem;
 }
 
 .ricerca .icona {
@@ -220,6 +257,17 @@ label {
   width: 1.25rem;
   height: 1.25rem;
   accent-color: var(--verde);
+}
+
+fieldset {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
 }
 
 .coppia {
@@ -290,6 +338,10 @@ label {
   gap: 0.5rem;
 }
 
+.intestazione + .tenue {
+  margin: -0.5rem 0 1rem;
+}
+
 .intestazione .pulsante {
   margin: 0;
 }
@@ -316,12 +368,16 @@ label {
 
 .card-testo {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.2rem;
   padding: 0.6rem 0.75rem 0.75rem;
 }
 
 .card-testo strong {
   line-height: 1.25;
+}
+
+.gruppo::first-letter {
+  text-transform: uppercase;
 }
 
 .foto-o-foglia {
@@ -454,9 +510,58 @@ details[open] {
 }
 
 summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   min-height: 48px;
   padding: 0.75rem 0;
   font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.2rem;
+  border: solid var(--tenue);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+details[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary::after {
+    transition: transform 0.18s ease-out;
+  }
+}
+
+/* Sezioni vicine per significato: un solo riquadro, righe divise. */
+.sezioni {
+  margin-bottom: 1rem;
+  padding: 0 1rem;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+}
+
+.sezioni > details {
+  margin: 0;
+  padding-inline: 0;
+  border-radius: 0;
+}
+
+.sezioni > details + details {
+  border-top: 1px solid var(--bordo);
 }
 
 details details {
@@ -511,6 +616,7 @@ td {
   padding: 0.35rem 0;
   border-bottom: 1px solid var(--bordo);
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 dialog {
@@ -576,11 +682,34 @@ dialog::backdrop {
 }
 
 .lavoro-testo {
-  padding: 0.7rem 0;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.8rem 0;
+}
+
+.francobollo {
+  width: 4rem;
+  border-radius: 10px;
+}
+
+.francobollo .icona {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .lavori .azioni {
   margin-top: 0;
+}
+
+dl + .azioni {
+  margin-top: 1.25rem;
+}
+
+/* Esporta: ogni compito è staccato dal precedente. */
+.compiti h2:not(:first-child) {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--bordo);
 }
 
 .riga-foto {
@@ -762,7 +891,7 @@ dialog::backdrop {
   margin: 0;
   padding: 0;
   border: 4px solid var(--superficie);
-  outline: 2px solid var(--verde);
+  box-shadow: 0 0 0 2px var(--verde);
 }
 
 .scatto .icona {

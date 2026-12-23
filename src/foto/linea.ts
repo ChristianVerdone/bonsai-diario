@@ -46,3 +46,13 @@ export function coppiaIniziale<T extends Foto>(foto: T[]): [T, T] | null {
   const ordinate = ordina(scelte);
   return [ordinate.at(-1)!, ordinate[0]!];
 }
+
+/** La foto più recente di ogni pianta. */
+export function ultimePerPianta(foto: Foto[]): Map<string, Foto> {
+  // Dalla più vecchia: per ogni pianta resta l'ultima scritta.
+  return new Map(
+    ordina(foto)
+      .reverse()
+      .map((f) => [f.piantaId, f]),
+  );
+}

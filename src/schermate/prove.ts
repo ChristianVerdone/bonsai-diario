@@ -152,7 +152,11 @@ export function prove(): HTMLElement {
 
   const video = el('video', { playsInline: true, muted: true, hidden: true });
   const tela = el('canvas', { hidden: true, className: 'anteprima' });
-  const scelta = el('input', { type: 'file', accept: 'image/*' });
+  const scelta = el('input', {
+    type: 'file',
+    accept: 'image/*',
+    ariaLabel: 'Foto di prova',
+  });
   scelta.setAttribute('capture', 'environment');
   scelta.onchange = () => {
     const file = scelta.files?.[0];
@@ -183,7 +187,7 @@ export function prove(): HTMLElement {
   return el(
     'section',
     { className: 'prove' },
-    testata('#/', 'Oggi'),
+    testata('#/impostazioni', 'Impostazioni'),
     el('h1', { textContent: 'Prove sul telefono' }),
     el('h2', { textContent: '1. ZIP per Claude' }),
     el('p', {

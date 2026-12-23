@@ -3,15 +3,20 @@ import { leggiImpostazioni, type Database } from '../db/database';
 import type { Attivita } from '../db/tipi';
 import { agenda, fotoDovute } from '../diario/agenda';
 import { statoBackup } from '../export/promemoria';
-import { dataLocale } from '../foto/linea';
+import { dataLocale, ultimePerPianta } from '../foto/linea';
 import { formattaData, formattaFinestra } from '../ui/date';
 import { eInstallata, eIphone } from '../ui/dispositivo';
 import { el } from '../ui/dom';
+import { riquadroFoto } from '../ui/foto';
 import { icona } from '../ui/icone';
 import { etichetteAttivita } from '../ui/voci';
 import { rimanda, salta } from './attivita';
 
-export async function oggi(db: Database, ridisegna: () => void): Promise<HTMLElement> {
+export async function oggi(
+  db: Database,
+  ridisegna: () => void,
+  segnale: AbortSignal,
+): Promise<HTMLElement> {
   const [piante, attivita, foto, impostazioni] = await Promise.all([
     db.getAll('piante'),
     db.getAll('attivita'),
@@ -20,6 +25,7 @@ export async function oggi(db: Database, ridisegna: () => void): Promise<HTMLEle
   ]);
   const data = dataLocale();
   const nomi = new Map(piante.map((p) => [p.id, p.nome]));
+  const ultime = ultimePerPianta(foto);
   const { scadute, aperte, inApertura } = agenda(attivita, piante, data);
   const daFotografare = fotoDovute(piante, foto, impostazioni.mesiControllo, data);
 
@@ -47,16 +53,21 @@ export async function oggi(db: Database, ridisegna: () => void): Promise<HTMLEle
       el(
         'a',
         { href: `#/attivita/${a.id}`, className: 'lavoro-testo' },
-        el('strong', { textContent: a.titolo }),
-        el('span', { textContent: nomi.get(a.piantaId) ?? '' }),
-        el('span', {
-          className: 'tenue',
-          textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
-        }),
-        ...(a.condizione
-          ? [el('span', { className: 'tenue', textContent: a.condizione })]
-          : []),
-        etichetteAttivita(a, data),
+        riquadroFoto(ultime.get(a.piantaId)?.miniatura, segnale, 'francobollo'),
+        el(
+          'span',
+          { className: 'voce' },
+          el('strong', { textContent: a.titolo }),
+          el('span', { textContent: nomi.get(a.piantaId) ?? '' }),
+          el('span', {
+            className: 'tenue',
+            textContent: formattaFinestra(a.finestraInizio, a.finestraFine),
+          }),
+          ...(a.condizione
+            ? [el('span', { className: 'tenue', textContent: a.condizione })]
+            : []),
+          etichetteAttivita(a, data),
+        ),
       ),
       ...(azioni.length ? [el('div', { className: 'azioni' }, ...azioni)] : []),
     );
@@ -109,7 +120,12 @@ export async function oggi(db: Database, ridisegna: () => void): Promise<HTMLEle
   const sezione = el(
     'section',
     {},
-    el('h1', { textContent: 'Oggi' }),
+    el(
+      'div',
+      { className: 'intestazione' },
+      el('h1', { textContent: 'Oggi' }),
+      el('a', { href: '#/impostazioni', className: 'link', textContent: 'Impostazioni' }),
+    ),
     el('p', { className: 'tenue', textContent: formattaData(data) }),
   );
 
@@ -165,11 +181,6 @@ export async function oggi(db: Database, ridisegna: () => void): Promise<HTMLEle
   }
 
   sezione.append(
-    el(
-      'p',
-      {},
-      el('a', { href: '#/prove', className: 'link', textContent: 'Prove sul telefono' }),
-    ),
     el('p', { className: 'versione', textContent: `Versione ${__VERSIONE__}` }),
   );
   return sezione;

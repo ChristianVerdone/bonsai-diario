@@ -95,7 +95,7 @@ function apriFoto(
           ),
           'secondario',
         ),
-    bottone('Elimina', () => void elimina(), 'pericolo'),
+    bottone('Elimina', () => void elimina(), 'secondario pericolo'),
     bottone('Chiudi', () => dialogo.close(), 'secondario'),
   );
   const via = () => dialogo.close();

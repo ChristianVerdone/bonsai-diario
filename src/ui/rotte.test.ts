@@ -9,6 +9,7 @@ describe('leggiRotta', () => {
     ['#/piante/nuova', 'pianta-nuova'],
     ['#/esporta', 'esporta'],
     ['#/importa', 'importa'],
+    ['#/impostazioni', 'impostazioni'],
     ['#/prove', 'prove'],
     ['#/inesistente', 'oggi'],
   ])('"%s" → %s', (hash, nome) => {
@@ -47,6 +48,7 @@ describe('leggiRotta', () => {
   it('evidenzia la sezione giusta', () => {
     expect(sezioneDi(leggiRotta('#/piante/abc'))).toBe('piante');
     expect(sezioneDi(leggiRotta('#/importa'))).toBe('esporta');
+    expect(sezioneDi(leggiRotta('#/impostazioni'))).toBe('oggi');
     expect(sezioneDi(leggiRotta('#/prove'))).toBe('oggi');
   });
 });
