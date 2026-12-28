@@ -73,6 +73,9 @@ senza foto del mese. Le piante archiviate non compaiono.
   nel titolo. Alla fine di ogni pianta propone di segnare fatta quell'attività.
 - **Fatta** apre il modulo del diario già compilato e collega voce e attività. Eliminando la
   voce, l'attività torna da fare.
+- **Fatta per più piante** compare quando lo stesso lavoro è aperto su almeno due piante. Data e
+  nota si scrivono una volta sola; ogni pianta riceve la sua voce di diario, con il titolo e le
+  istruzioni della sua attività. Le foto si aggiungono poi dalla singola voce.
 - **Rimanda** di 2 settimane o un mese sposta l'inizio (da oggi, se la finestra è già aperta)
   e lascia almeno 14 giorni per farlo; «All'anno prossimo» sposta l'intera finestra.
 - **Salta** la toglie da Oggi; dal dettaglio si può riaprire.

@@ -7,6 +7,7 @@ import { fotocamera } from './schermate/fotocamera';
 import { giro } from './schermate/giro';
 import { importa } from './schermate/importa';
 import { impostazioni } from './schermate/impostazioni';
+import { completaInsieme } from './schermate/insieme';
 import {
   completaAttivita,
   modificaIntervento,
@@ -57,6 +58,8 @@ async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
       return oggi(await database, ridisegna, segnale);
     case 'giro':
       return giro(await database, segnale, rotta.id);
+    case 'insieme':
+      return completaInsieme(await database, rotta.id, segnale);
     case 'esporta':
       return esporta(await database);
     case 'piante':

@@ -9,7 +9,7 @@ import { eInstallata, eIphone } from '../ui/dispositivo';
 import { el } from '../ui/dom';
 import { riquadroFoto } from '../ui/foto';
 import { icona, type Icona } from '../ui/icone';
-import { aspettoLavoro, riquadroIcona } from '../ui/lavori';
+import { aspettoLavoro, riquadroIcona, stessoLavoro } from '../ui/lavori';
 import { etichetta, PRIORITA, TIPI_INTERVENTO } from '../ui/voci';
 import { rimanda, salta } from './attivita';
 
@@ -109,6 +109,24 @@ export async function oggi(
     );
   }
 
+  /** Per i lavori ripetuti; sotto "Altro" finiscono invece cose diverse tra loro. */
+  function insieme(lavoro: string, simili: Attivita[]): HTMLElement[] {
+    const uguali = stessoLavoro(simili, simili[0]!);
+    if (lavoro === TIPI_INTERVENTO.altro || uguali.length < 2) return [];
+    return [
+      el(
+        'li',
+        {},
+        el('a', {
+          href: `#/insieme/${uguali[0]!.id}`,
+          className: 'pulsante secondario largo',
+          icona: 'fatto',
+          textContent: 'Fatta per più piante',
+        }),
+      ),
+    ];
+  }
+
   const gruppo = (icona: Icona, titolo: string, quante: number, schede: HTMLElement[]) =>
     quante
       ? [
@@ -129,11 +147,10 @@ export async function oggi(
       titolo,
       elenco.length,
       [...Map.groupBy(elenco, (a) => aspettoLavoro(a).nome)].map(([nome, simili]) =>
-        scheda(
-          aspettoLavoro(simili[0]!).icona,
-          nome,
-          simili.map((a) => riga(a, nome, simili, opzioni)),
-        ),
+        scheda(aspettoLavoro(simili[0]!).icona, nome, [
+          ...simili.map((a) => riga(a, nome, simili, opzioni)),
+          ...(opzioni.azioni ? insieme(nome, simili) : []),
+        ]),
       ),
     );
 

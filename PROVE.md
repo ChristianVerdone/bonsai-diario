@@ -117,30 +117,32 @@ Provata sull’iPhone e confermata dall’utente: tutto funziona. Versione 0.6.0
 
 ## Fase 6
 
-Da provare sull’iPhone. Versione 0.9.1: giro foto, file calendario `.ics`, numero sull’icona, Impostazioni,
+Da provare sull’iPhone. Versione 0.10.0: giro foto, file calendario `.ics`, numero sull’icona, Impostazioni,
 lavori riconoscibili dall’icona.
 
-| Prova                                                                               | Esito      | Note                                                                                            |
-| ----------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| La versione 0.9.1 compare in fondo a Oggi                                           | Da provare | Chiudere e riaprire l’app                                                                       |
-| Oggi raggruppa per lavoro: icona grande, poi foto e nome delle piante               | Da provare | Senza foto compare una foglia                                                                   |
-| Oggi → Inizia il giro: dopo Salva e avanti la fotocamera passa al lato successivo   | Da provare | Fronte, retro, sinistra, destra                                                                 |
-| La conferma dello scatto riempie lo schermo: foto intera e due pulsanti grandi      | Da provare | Nella 0.9.0 metà schermo restava vuota                                                          |
-| Uscendo a metà e rientrando, il giro riprende dal primo lato che manca              | Da provare | Con un’attività di foto aperta                                                                  |
-| Finita una pianta, l’app mostra le istruzioni e propone di segnare fatta l’attività | Da provare | Lasciala da fare se mancano misure o dettagli                                                   |
-| Nel giro la fotocamera si riaccende a ogni scatto senza richiedere il permesso      | Da provare |                                                                                                 |
-| Nella scheda pianta le attività vengono per prime e le sezioni si aprono            | Da provare |                                                                                                 |
-| Le icone dei lavori si capiscono al volo                                            | Da provare | Segnare quelle poco chiare                                                                      |
-| Impostazioni (ingranaggio) apre Esporta e Importa                                   | Da provare |                                                                                                 |
-| Importa → Scegli il file e Ripristina → Scegli il backup aprono File                | Da provare | Basta aprire la scelta e annullare                                                              |
-| I campi data restano nei bordi in Attività fatta e Modifica attività                | OK         | Nella 0.8.1 uscivano a destra e si sovrapponevano                                               |
-| Impostazioni: mesi e regole restano dopo aver chiuso e riaperto l’app               | Da provare |                                                                                                 |
-| Impostazioni → Attiva il numero: compare sull’icona                                 | Da provare | Serve un’attività con la finestra aperta. Se il pulsante non c’è e leggi "Attivo", va bene così |
-| Il file `.ics` si apre e il calendario propone di aggiungere gli eventi             | Da provare |                                                                                                 |
-| Gli eventi coprono la finestra giusta, ultimo giorno compreso                       | Da provare |                                                                                                 |
-| L’avviso di apertura arriva alle 9                                                  | Da provare | È il "Fatto quando" della fase                                                                  |
-| L’avviso "Mancano 7 giorni" arriva alle 9                                           | Da provare | È il "Fatto quando" della fase                                                                  |
-| Dopo Rimanda e una nuova esportazione l’evento si sposta, senza doppioni            | Da provare |                                                                                                 |
+| Prova                                                                                 | Esito      | Note                                                                                            |
+| ------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| La versione 0.10.0 compare in fondo a Oggi                                            | Da provare | Chiudere e riaprire l’app                                                                       |
+| Oggi raggruppa per lavoro: icona grande, poi foto e nome delle piante                 | Da provare | Senza foto compare una foglia                                                                   |
+| Oggi → Inizia il giro: dopo Salva e avanti la fotocamera passa al lato successivo     | OK         | Fronte, retro, sinistra, destra                                                                 |
+| La conferma dello scatto riempie lo schermo: foto intera e due pulsanti grandi        | OK         | Nella 0.9.0 metà schermo restava vuota                                                          |
+| Uscendo a metà e rientrando, il giro riprende dal primo lato che manca                | OK         | Con un’attività di foto aperta                                                                  |
+| Finita una pianta, l’app mostra le istruzioni e propone di segnare fatta l’attività   | OK         | Lasciala da fare se mancano misure o dettagli                                                   |
+| Nel giro la fotocamera si riaccende a ogni scatto senza richiedere il permesso        | OK         |                                                                                                 |
+| Lavoro con due o più piante → Fatta per più piante: salvando spariscono tutte da Oggi | Da provare | Ogni pianta ha la sua voce nel Diario                                                           |
+| Con titoli diversi (rinvasi) nessuna pianta è già spuntata                            | Da provare | Quando si aprono; ogni pianta tiene le sue istruzioni                                           |
+| Nella scheda pianta le attività vengono per prime e le sezioni si aprono              | Da provare |                                                                                                 |
+| Le icone dei lavori si capiscono al volo                                              | Da provare | Segnare quelle poco chiare                                                                      |
+| Impostazioni (ingranaggio) apre Esporta e Importa                                     | Da provare |                                                                                                 |
+| Importa → Scegli il file e Ripristina → Scegli il backup aprono File                  | Da provare | Basta aprire la scelta e annullare                                                              |
+| I campi data restano nei bordi in Attività fatta e Modifica attività                  | OK         | Nella 0.8.1 uscivano a destra e si sovrapponevano                                               |
+| Impostazioni: mesi e regole restano dopo aver chiuso e riaperto l’app                 | Da provare |                                                                                                 |
+| Impostazioni → Attiva il numero: compare sull’icona                                   | Da provare | Serve un’attività con la finestra aperta. Se il pulsante non c’è e leggi "Attivo", va bene così |
+| Il file `.ics` si apre e il calendario propone di aggiungere gli eventi               | Da provare |                                                                                                 |
+| Gli eventi coprono la finestra giusta, ultimo giorno compreso                         | Da provare |                                                                                                 |
+| L’avviso di apertura arriva alle 9                                                    | Da provare | È il "Fatto quando" della fase                                                                  |
+| L’avviso "Mancano 7 giorni" arriva alle 9                                             | Da provare | È il "Fatto quando" della fase                                                                  |
+| Dopo Rimanda e una nuova esportazione l’evento si sposta, senza doppioni              | Da provare |                                                                                                 |
 
 ### Come fare la prova
 

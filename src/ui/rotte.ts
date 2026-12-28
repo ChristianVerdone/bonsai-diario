@@ -1,6 +1,7 @@
 export type Rotta =
   | { nome: 'oggi' | (typeof FISSE)[keyof typeof FISSE] }
   | { nome: 'giro'; id?: string }
+  | { nome: 'insieme'; id: string }
   | { nome: 'pianta' | `pianta-${Parte}`; id: string }
   | {
       nome: 'intervento' | 'misura' | 'attivita' | 'attivita-modifica' | 'attivita-fatta';
@@ -27,6 +28,8 @@ export function leggiRotta(hash: string): Rotta {
   if (fissa) return { nome: fissa };
   const giro = /^#\/giro(?:\/([^/]+))?$/.exec(hash);
   if (giro) return giro[1] ? { nome: 'giro', id: giro[1] } : { nome: 'giro' };
+  const insieme = /^#\/insieme\/([^/]+)$/.exec(hash);
+  if (insieme) return { nome: 'insieme', id: insieme[1]! };
   const pianta = PIANTA.exec(hash);
   if (pianta) {
     const parte = pianta[2] as Parte | undefined;
@@ -49,7 +52,7 @@ export function sezioneDi({ nome }: Rotta): 'oggi' | 'piante' | 'impostazioni' {
   if (['impostazioni', 'esporta', 'importa', 'prove'].includes(nome)) {
     return 'impostazioni';
   }
-  return ['oggi', 'giro'].includes(nome) || nome.startsWith('attivita')
+  return ['oggi', 'giro', 'insieme'].includes(nome) || nome.startsWith('attivita')
     ? 'oggi'
     : 'piante';
 }

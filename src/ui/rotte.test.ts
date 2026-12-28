@@ -39,6 +39,7 @@ describe('leggiRotta', () => {
     ['#/misure/abc', 'misura', 'piante'],
     ['#/attivita/abc', 'attivita', 'oggi'],
     ['#/attivita/abc/modifica', 'attivita-modifica', 'oggi'],
+    ['#/insieme/abc', 'insieme', 'oggi'],
     ['#/attivita/abc/fatta', 'attivita-fatta', 'oggi'],
   ])('"%s" → %s', (hash, nome, sezione) => {
     const rotta = leggiRotta(hash);

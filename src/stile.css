@@ -262,6 +262,19 @@ label {
   accent-color: var(--verde);
 }
 
+/* Righe di piante con la spunta: stesso aspetto di Oggi, tutta la riga si tocca. */
+.piante-lavoro .spunta {
+  gap: 0.8rem;
+  margin: 0;
+}
+
+.piante-lavoro .spunta input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+}
+
 fieldset {
   margin: 0 0 0.75rem;
   padding: 0;
