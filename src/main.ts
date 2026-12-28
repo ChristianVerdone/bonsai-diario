@@ -4,6 +4,7 @@ import { dettaglioAttivita, modificaAttivita, nuovaAttivita } from './schermate/
 import { confronto } from './schermate/confronto';
 import { esporta } from './schermate/esporta';
 import { fotocamera } from './schermate/fotocamera';
+import { giro } from './schermate/giro';
 import { importa } from './schermate/importa';
 import { impostazioni } from './schermate/impostazioni';
 import {
@@ -54,6 +55,8 @@ async function vista(rotta: Rotta, segnale: AbortSignal): Promise<HTMLElement> {
     case 'oggi':
       daOggi = true;
       return oggi(await database, ridisegna, segnale);
+    case 'giro':
+      return giro(await database, segnale, rotta.id);
     case 'esporta':
       return esporta(await database);
     case 'piante':

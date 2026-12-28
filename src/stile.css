@@ -766,6 +766,20 @@ dialog::backdrop {
   margin-top: 0;
 }
 
+.pianta-lavoro .voce {
+  flex: 1;
+}
+
+.pianta-lavoro > .icona {
+  width: 1.1rem;
+  color: var(--tenue);
+}
+
+.largo {
+  flex: 1;
+  margin: 0.75rem 0;
+}
+
 /* Icona di sezione e righe di menu */
 h2:has(> .icona) {
   display: flex;
@@ -1005,6 +1019,33 @@ dl + .azioni {
 .altri button {
   margin: 0;
   padding-inline: 0.85rem;
+}
+
+/* Giro foto: i quattro lati sempre visibili, quello attuale pieno. */
+.giro h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  outline: none;
+}
+
+.giro p {
+  margin: 0 0 0.5rem;
+}
+
+.lati {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.lati button {
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  border-radius: var(--raggio);
+  font-size: 0.8rem;
 }
 
 .riferimento-piccolo {

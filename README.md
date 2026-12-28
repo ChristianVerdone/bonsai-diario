@@ -67,6 +67,10 @@ una versione più recente viene rifiutato. Formato in [docs/formato-dati.md](doc
 scadenza), quelle che si aprono entro 30 giorni e, nei mesi di controllo, le piante ancora
 senza foto del mese. Le piante archiviate non compaiono.
 
+- **Giro foto** passa da una pianta all'altra e chiede fronte, retro, sinistra e destra: ogni
+  scatto è una foto di controllo con il suo lato. Ci entrano le piante senza foto del mese (nei
+  mesi di controllo) e quelle con un'attività di foto aperta, cioè un'osservazione che ha "foto"
+  nel titolo. Alla fine di ogni pianta propone di segnare fatta quell'attività.
 - **Fatta** apre il modulo del diario già compilato e collega voce e attività. Eliminando la
   voce, l'attività torna da fare.
 - **Rimanda** di 2 settimane o un mese sposta l'inizio (da oggi, se la finestra è già aperta)

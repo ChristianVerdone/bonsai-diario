@@ -1,7 +1,7 @@
 // La home: lavori di stagione e foto di controllo da fare (§5).
 import { leggiImpostazioni, type Database } from '../db/database';
 import type { Attivita } from '../db/tipi';
-import { agenda, fotoDovute } from '../diario/agenda';
+import { agenda, chiedeFoto, giroFoto, LATI_GIRO } from '../diario/agenda';
 import { statoBackup } from '../export/promemoria';
 import { dataLocale, ultimePerPianta } from '../foto/linea';
 import { dataBreve, formattaData } from '../ui/date';
@@ -28,7 +28,13 @@ export async function oggi(
   const nomi = new Map(piante.map((p) => [p.id, p.nome]));
   const ultime = ultimePerPianta(foto);
   const { scadute, aperte, inApertura } = agenda(attivita, piante, data);
-  const daFotografare = fotoDovute(piante, foto, impostazioni.mesiControllo, data);
+  const daFotografare = giroFoto(
+    piante,
+    attivita,
+    foto,
+    impostazioni.mesiControllo,
+    data,
+  );
 
   const poi = (azione: Promise<boolean>) =>
     void azione.then((fatto) => fatto && ridisegna());
@@ -136,31 +142,58 @@ export async function oggi(
       quando: (a) => `Scaduta il ${dataBreve(a.finestraFine, data)}`,
       azioni: 'tutte',
     }),
-    ...perLavoro('orologio', 'Da fare ora', aperte, {
-      quando: (a) => `Entro il ${dataBreve(a.finestraFine, data)}`,
-      azioni: 'fatta',
-    }),
-    ...perLavoro('calendario', 'In apertura', inApertura, {
-      quando: (a) => `Dal ${dataBreve(a.finestraInizio, data)}`,
-    }),
+    // Le attività di foto aperte stanno nel giro, più sotto.
+    ...perLavoro(
+      'orologio',
+      'Da fare ora',
+      aperte.filter((a) => !chiedeFoto(a)),
+      {
+        quando: (a) => `Entro il ${dataBreve(a.finestraFine, data)}`,
+        azioni: 'fatta',
+      },
+    ),
     ...gruppo('fotocamera', 'Foto di controllo', daFotografare.length, [
-      scheda(
-        'fotocamera',
-        'Da fotografare',
-        daFotografare.map((p) =>
-          el(
+      scheda('fotocamera', 'Giro foto', [
+        el(
+          'li',
+          {},
+          el('a', {
+            href: '#/giro',
+            className: 'pulsante largo',
+            icona: 'fotocamera',
+            textContent: 'Inizia il giro',
+          }),
+        ),
+        ...daFotografare.map(({ pianta, attivita: richieste, fatti }) => {
+          const scadenza = richieste.map((a) => a.finestraFine).sort()[0];
+          return el(
             'li',
             {},
             el(
               'a',
-              { href: `#/piante/${p.id}/fotocamera`, className: 'pianta-lavoro' },
-              foglio(p.id),
-              el('strong', { textContent: p.nome }),
+              { href: `#/giro/${pianta.id}`, className: 'pianta-lavoro' },
+              foglio(pianta.id),
+              el(
+                'span',
+                { className: 'voce' },
+                el('strong', { textContent: pianta.nome }),
+                el('span', {
+                  className: 'tenue',
+                  textContent: [
+                    `${fatti.size} lati su ${LATI_GIRO.length}`,
+                    ...(scadenza ? [`entro il ${dataBreve(scadenza, data)}`] : []),
+                  ].join(' · '),
+                }),
+              ),
+              icona('avanti'),
             ),
-          ),
-        ),
-      ),
+          );
+        }),
+      ]),
     ]),
+    ...perLavoro('calendario', 'In apertura', inApertura, {
+      quando: (a) => `Dal ${dataBreve(a.finestraInizio, data)}`,
+    }),
   ];
 
   const sezione = el(

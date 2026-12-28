@@ -4,6 +4,7 @@ import {
   agenda,
   aggiungiGiorni,
   fotoDovute,
+  giroFoto,
   rimandaAllAnnoDopo,
   rimandaDiGiorni,
   situazione,
@@ -119,6 +120,61 @@ describe('agenda', () => {
     const esito = agenda([attivita('a')], piante, '2027-06-01');
     expect(titoli(esito.scadute)).toEqual(['a']);
     expect(esito.aperte).toEqual([]);
+  });
+});
+
+describe('giroFoto', () => {
+  const foto = (
+    piantaId: string,
+    data: string,
+    lato?: Foto['lato'],
+    tipo = 'controllo',
+  ) => ({ piantaId, data, lato, tipo }) as Foto;
+  const piante = [pianta('b'), pianta('a'), pianta('via', true)];
+  const chiede = (piantaId: string, extra: Partial<Attivita> = {}) =>
+    attivita('Prime foto', {
+      piantaId,
+      tipo: 'osservazione',
+      finestraInizio: '2026-12-16',
+      finestraFine: '2027-02-15',
+      ...extra,
+    });
+  const inBreve = (...argomenti: Parameters<typeof giroFoto>) =>
+    giroFoto(...argomenti).map((t) => [t.pianta.id, t.attivita.length, [...t.fatti]]);
+
+  it('nei mesi di controllo prende le piante senza foto del mese', () => {
+    expect(inBreve(piante, [], [foto('b', '2026-12-02')], [12], '2026-12-28')).toEqual([
+      ['a', 0, []],
+    ]);
+  });
+
+  it('negli altri mesi solo quelle con un’attività di foto aperta', () => {
+    const elenco = [
+      chiede('b'),
+      chiede('a', { titolo: 'Cercare parassiti' }),
+      chiede('a', { stato: 'fatta' }),
+      chiede('a', { tipo: 'filatura', titolo: 'Filatura, partendo dalle foto' }),
+      chiede('via'),
+    ];
+    expect(inBreve(piante, elenco, [], [12], '2027-01-10')).toEqual([['b', 1, []]]);
+  });
+
+  it('riprende dai lati già scattati da quando l’attività è aperta', () => {
+    const scatti = [
+      foto('b', '2026-12-10', 'destra'),
+      foto('b', '2026-12-28', 'fronte'),
+      foto('b', '2026-12-28', 'retro', 'dopo'),
+      foto('b', '2027-01-05', 'sinistra'),
+    ];
+    expect(inBreve(piante, [chiede('b')], scatti, [12], '2027-01-10')).toEqual([
+      ['b', 1, ['fronte', 'sinistra']],
+    ]);
+  });
+
+  it('in un mese di controllo le foto dei mesi prima non bastano', () => {
+    const aperta = chiede('b', { finestraFine: '2027-04-30' });
+    const scatti = [foto('b', '2027-01-05', 'fronte'), foto('a', '2027-03-01', 'fronte')];
+    expect(inBreve(piante, [aperta], scatti, [3], '2027-03-10')).toEqual([['b', 1, []]]);
   });
 });
 

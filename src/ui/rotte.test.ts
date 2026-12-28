@@ -11,6 +11,7 @@ describe('leggiRotta', () => {
     ['#/importa', 'importa'],
     ['#/impostazioni', 'impostazioni'],
     ['#/prove', 'prove'],
+    ['#/giro', 'giro'],
     ['#/inesistente', 'oggi'],
   ])('"%s" → %s', (hash, nome) => {
     expect(leggiRotta(hash)).toEqual({ nome });
@@ -43,6 +44,11 @@ describe('leggiRotta', () => {
     const rotta = leggiRotta(hash);
     expect(rotta).toEqual({ nome, id: 'abc' });
     expect(sezioneDi(rotta)).toBe(sezione);
+  });
+
+  it('il giro può partire da una pianta', () => {
+    expect(leggiRotta('#/giro/abc')).toEqual({ nome: 'giro', id: 'abc' });
+    expect(sezioneDi({ nome: 'giro' })).toBe('oggi');
   });
 
   it('evidenzia la sezione giusta', () => {
