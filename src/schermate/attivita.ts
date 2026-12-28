@@ -8,6 +8,7 @@ import {
   rimandaAllAnnoDopo,
   rimandaDiGiorni,
 } from '../diario/agenda';
+import { leggiRinvaso, type Tema } from '../diario/rinvaso';
 import { dataLocale } from '../foto/linea';
 import { chiedi } from '../ui/conferma';
 import { formattaFinestra } from '../ui/date';
@@ -46,6 +47,13 @@ export async function salta(db: Database, a: Attivita): Promise<boolean> {
   return true;
 }
 
+const TEMI_RINVASO: Record<Tema, string> = {
+  vaso: 'Vaso',
+  radici: 'Taglio delle radici',
+  terriccio: 'Terriccio',
+  funghi: 'Funghi',
+};
+
 export async function dettaglioAttivita(
   db: Database,
   id: string,
@@ -72,11 +80,13 @@ export async function dettaglioAttivita(
       onclick,
     });
 
+  const rinvaso =
+    a.tipo === 'rinvaso' ? leggiRinvaso(a.dettagli) : { voci: [], resto: a.dettagli };
   const voci: [string, string | undefined][] = [
     ['Finestra', formattaFinestra(a.finestraInizio, a.finestraFine)],
     ['Condizione', a.condizione],
     ['Perché', a.motivo],
-    ['Dettagli', a.dettagli],
+    ['Dettagli', rinvaso.resto],
   ];
   const azioni = daFare(a)
     ? [
@@ -137,6 +147,28 @@ export async function dettaglioAttivita(
       ` · ${TIPI_INTERVENTO[a.tipo] ?? a.tipo}`,
     ),
     etichetteAttivita(a, dataLocale()),
+    ...(rinvaso.voci.length
+      ? [
+          el(
+            'ul',
+            { className: 'rinvaso' },
+            ...rinvaso.voci.map(({ tema, valore, altro }) =>
+              el(
+                'li',
+                {},
+                riquadroIcona(tema),
+                el(
+                  'div',
+                  {},
+                  el('span', { className: 'tenue', textContent: TEMI_RINVASO[tema] }),
+                  el('strong', { textContent: valore }),
+                  ...altro.map((riga) => el('span', { textContent: riga })),
+                ),
+              ),
+            ),
+          ),
+        ]
+      : []),
     el(
       'dl',
       {},

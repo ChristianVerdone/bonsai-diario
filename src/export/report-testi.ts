@@ -69,6 +69,9 @@ ${JSON.stringify(esempio, null, 2)}
     .join(', ')}.
 - \`priorita\` è un numero da 1 a 4. Le date sono \`AAAA-MM-GG\`, con l'inizio non dopo la fine.
 - \`dettagli\`, \`condizione\`, \`motivo\` e \`note\` sono facoltativi. \`versione\` resta 1.
+- Per un \`rinvaso\`, in \`dettagli\` scrivi una voce per riga: \`Vaso nuovo: …\`, \`Misure interne: …\`,
+  \`Volume vaso nuovo: …\`, \`Taglio delle radici: …\`, \`Terriccio: …\`, \`Funghi micorrizici: …\`. Il resto
+  va in righe libere. L'app mette in evidenza quelle voci mentre lavoro.
 `;
 }
 

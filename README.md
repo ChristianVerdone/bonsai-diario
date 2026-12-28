@@ -76,6 +76,8 @@ senza foto del mese. Le piante archiviate non compaiono.
 - **Fatta per più piante** compare quando lo stesso lavoro è aperto su almeno due piante. Data e
   nota si scrivono una volta sola; ogni pianta riceve la sua voce di diario, con il titolo e le
   istruzioni della sua attività. Le foto si aggiungono poi dalla singola voce.
+- Un'attività di **rinvaso** mostra in grande vaso, taglio delle radici, terriccio e funghi. Li legge
+  dalle righe dei dettagli scritte come `Terriccio: 2 l`; tutto il resto rimane sotto Dettagli.
 - **Rimanda** di 2 settimane o un mese sposta l'inizio (da oggi, se la finestra è già aperta)
   e lascia almeno 14 giorni per farlo; «All'anno prossimo» sposta l'intera finestra.
 - **Salta** la toglie da Oggi; dal dettaglio si può riaprire.

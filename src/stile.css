@@ -838,6 +838,31 @@ summary > .icona {
   height: 1.6rem;
 }
 
+/* Scheda del rinvaso: si legge col telefono appoggiato, le mani nel terriccio. */
+.rinvaso {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rinvaso li {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--bordo);
+}
+
+.rinvaso div {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rinvaso strong {
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
 dl + .azioni {
   margin-top: 1.25rem;
 }
