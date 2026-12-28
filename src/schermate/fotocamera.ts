@@ -144,7 +144,7 @@ export async function fotocamera(
   });
   const salvataggio = el(
     'div',
-    {},
+    { className: giro ? 'conferma' : '' },
     ...(giro ? [] : [etichettato('Data', data), etichettato('Nota', nota)]),
     salva,
     rifai,

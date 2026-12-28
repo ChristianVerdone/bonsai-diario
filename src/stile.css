@@ -1070,6 +1070,44 @@ dl + .azioni {
   border-radius: var(--raggio);
 }
 
+/* Conferma nel giro foto: solo foto e due pulsanti, a tutto schermo. */
+.fotocamera:has(> .conferma:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+
+.fotocamera:has(> .conferma:not([hidden])) > * {
+  flex: none;
+  width: 100%;
+}
+
+.fotocamera:has(> .conferma:not([hidden])) > .anteprima {
+  flex: 1 1 0;
+  width: calc(100% + 2rem);
+  min-height: 8rem;
+  max-width: none;
+  max-height: none;
+  margin: 0 -1rem 0.75rem;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+/* Resterebbe il margine del paragrafo, con il suo pulsante nascosto. */
+.fotocamera:has(> .conferma:not([hidden])) > .altri {
+  display: none;
+}
+
+.conferma {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.conferma button {
+  min-height: 3.75rem;
+  margin: 0;
+  font-size: 1.2rem;
+}
+
 /* Confronto */
 
 .tendina {
