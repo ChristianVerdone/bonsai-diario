@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aspettoLavoro, notaInsieme, stessoLavoro } from './lavori';
+import { aspettoLavoro, notaInsieme, senzaTitolo, stessoLavoro } from './lavori';
 
 describe('aspettoLavoro', () => {
   it.each([
@@ -53,5 +53,18 @@ describe('notaInsieme', () => {
     expect(notaInsieme(undefined, 'Nota')).toBe('Nota');
     expect(notaInsieme('Vaso rosso', ' ')).toBe('Vaso rosso');
     expect(notaInsieme(undefined, '')).toBeUndefined();
+  });
+});
+
+describe('senzaTitolo', () => {
+  it.each([
+    ['Rinvaso di prova. Bagnare bene.', 'Bagnare bene.'],
+    ['Rinvaso di prova\nTerriccio: 2 l', 'Terriccio: 2 l'],
+    ['Rinvaso di prova', ''],
+    ['Rinvaso di prova con radici corte', 'Rinvaso di prova con radici corte'],
+    ['Bagnare bene', 'Bagnare bene'],
+    [undefined, ''],
+  ])('"%s" → "%s"', (dettagli, atteso) => {
+    expect(senzaTitolo(dettagli, 'Rinvaso di prova')).toBe(atteso);
   });
 });

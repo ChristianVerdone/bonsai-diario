@@ -15,7 +15,7 @@ import { formattaFinestra } from '../ui/date';
 import { el } from '../ui/dom';
 import { etichettato, menu } from '../ui/foto';
 import type { Icona } from '../ui/icone';
-import { aspettoLavoro, riquadroIcona } from '../ui/lavori';
+import { aspettoLavoro, riquadroIcona, senzaTitolo } from '../ui/lavori';
 import { ErroreModulo, modulo, nonTrovato, vai } from '../ui/modulo';
 import { testata } from '../ui/testata';
 import { etichetteAttivita, PRIORITA, TIPI_INTERVENTO } from '../ui/voci';
@@ -80,8 +80,26 @@ export async function dettaglioAttivita(
       onclick,
     });
 
+  const dettagli = senzaTitolo(a.dettagli, a.titolo);
   const rinvaso =
-    a.tipo === 'rinvaso' ? leggiRinvaso(a.dettagli) : { voci: [], resto: a.dettagli };
+    a.tipo === 'rinvaso' ? leggiRinvaso(dettagli) : { voci: [], resto: dettagli };
+  // Si dice una volta sola: la pianta può stare già in testata, il tipo già nel titolo.
+  const tipo = TIPI_INTERVENTO[a.tipo] ?? a.tipo;
+  const sottotitolo = [
+    ...(daOggi
+      ? [
+          el('a', {
+            href: `#/piante/${pianta.id}`,
+            className: 'link',
+            icona: 'foglia',
+            textContent: pianta.nome,
+          }),
+        ]
+      : []),
+    ...(a.titolo.toLowerCase().includes(tipo.toLowerCase())
+      ? []
+      : [daOggi ? ` · ${tipo}` : tipo]),
+  ];
   const voci: [string, string | undefined][] = [
     ['Finestra', formattaFinestra(a.finestraInizio, a.finestraFine)],
     ['Condizione', a.condizione],
@@ -135,17 +153,7 @@ export async function dettaglioAttivita(
       riquadroIcona(aspettoLavoro(a).icona),
       el('h1', { textContent: a.titolo }),
     ),
-    el(
-      'p',
-      {},
-      el('a', {
-        href: `#/piante/${pianta.id}`,
-        className: 'link',
-        icona: 'foglia',
-        textContent: pianta.nome,
-      }),
-      ` · ${TIPI_INTERVENTO[a.tipo] ?? a.tipo}`,
-    ),
+    ...(sottotitolo.length ? [el('p', {}, ...sottotitolo)] : []),
     etichetteAttivita(a, dataLocale()),
     ...(rinvaso.voci.length
       ? [
@@ -162,7 +170,15 @@ export async function dettaglioAttivita(
                   {},
                   el('span', { className: 'tenue', textContent: TEMI_RINVASO[tema] }),
                   el('strong', { textContent: valore }),
-                  ...altro.map((riga) => el('span', { textContent: riga })),
+                  ...altro.map((riga) =>
+                    // Sotto "Vaso" basta "Volume".
+                    el('span', {
+                      textContent: riga.replace(
+                        /^volume( del)? vaso( nuovo)?/i,
+                        'Volume',
+                      ),
+                    }),
+                  ),
                 ),
               ),
             ),

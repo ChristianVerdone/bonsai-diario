@@ -32,6 +32,14 @@ export const stessoLavoro = <T extends Pick<Attivita, 'tipo' | 'titolo'>>(
     (a) => !chiedeFoto(a) && aspettoLavoro(a).nome === aspettoLavoro(come).nome,
   );
 
+/** Le schede importate ripetono il titolo all'inizio dei dettagli. */
+export function senzaTitolo(dettagli = '', titolo: string): string {
+  if (!dettagli.startsWith(titolo)) return dettagli;
+  const seguito = dettagli.slice(titolo.length);
+  // Se la frase continua ("Potare i rami bassi"), non è una ripetizione.
+  return /^\s*(\.|\n|$)/.test(seguito) ? seguito.replace(/^[\s.]+/, '') : dettagli;
+}
+
 /** Le istruzioni proprie della pianta, poi la nota scritta per tutte. */
 export const notaInsieme = (istruzioni: string | undefined, nota: string) =>
   [istruzioni, nota.trim()].filter(Boolean).join('\n\n') || undefined;
