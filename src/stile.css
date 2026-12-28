@@ -136,6 +136,11 @@ main:focus-visible {
   gap: 0.4rem;
 }
 
+/* Accanto a un pulsante le due icone stanno sulla stessa linea. */
+button + .link:has(> .icona) {
+  vertical-align: baseline;
+}
+
 /* Pulsanti */
 
 button,
@@ -203,6 +208,16 @@ textarea {
     1rem ui-rounded,
     system-ui,
     sans-serif;
+}
+
+/* Con l'aspetto nativo iOS ignora box-sizing e il campo esce dallo schermo. */
+input[type='date'] {
+  appearance: none;
+  min-width: 0;
+}
+
+::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 input[type='range'] {
