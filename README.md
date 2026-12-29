@@ -70,7 +70,9 @@ senza foto del mese. Le piante archiviate non compaiono.
 - **Giro foto** passa da una pianta all'altra e chiede fronte, retro, sinistra e destra: ogni
   scatto è una foto di controllo con il suo lato. Ci entrano le piante senza foto del mese (nei
   mesi di controllo) e quelle con un'attività di foto aperta, cioè un'osservazione che ha "foto"
-  nel titolo. Alla fine di ogni pianta propone di segnare fatta quell'attività.
+  nel titolo. Alla fine di ogni pianta propone di segnare fatta quell'attività e di annotare altezza e
+  circonferenza alla base. Della circonferenza si salva il diametro (diviso π), anche in Nuova
+  misura: è l'unico valore nei dati.
 - **Fatta** apre il modulo del diario già compilato e collega voce e attività. Eliminando la
   voce, l'attività torna da fare.
 - **Fatta per più piante** compare quando lo stesso lavoro è aperto su almeno due piante. Data e

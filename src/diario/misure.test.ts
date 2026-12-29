@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Misura } from '../db/tipi';
-import { conVariazioni, leggiNumero } from './misure';
+import {
+  circonferenzaCm,
+  conVariazioni,
+  diametroMm,
+  leggiNumero,
+  scriviNumero,
+} from './misure';
 
 const misura = (data: string, extra: Partial<Misura> = {}): Misura => ({
   id: data,
@@ -25,6 +31,25 @@ describe('leggiNumero', () => {
     for (const testo of ['circa 10', '-3', '0', '1,2,3', 'Infinity']) {
       expect(leggiNumero(testo)).toBeNaN();
     }
+  });
+});
+
+describe('circonferenza e diametro', () => {
+  it('ricava il diametro in mm dalla circonferenza in cm', () => {
+    expect(diametroMm(10)).toBe(31.8);
+    expect(diametroMm(19.5)).toBe(62.1);
+  });
+
+  it('riaprendo la misura si ritrova la circonferenza scritta', () => {
+    for (let mm = 5; mm <= 1500; mm++) {
+      expect(circonferenzaCm(diametroMm(mm / 10))).toBe(mm / 10);
+    }
+  });
+
+  it('scrive con la virgola, o niente', () => {
+    expect(scriviNumero(62.1)).toBe('62,1');
+    expect(scriviNumero(undefined)).toBe('');
+    expect(scriviNumero(NaN)).toBe('');
   });
 });
 

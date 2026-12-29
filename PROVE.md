@@ -117,21 +117,22 @@ Provata sull’iPhone e confermata dall’utente: tutto funziona. Versione 0.6.0
 
 ## Fase 6
 
-Da provare sull’iPhone. Versione 0.11.1: giro foto, file calendario `.ics`, numero sull’icona, Impostazioni,
+Da provare sull’iPhone. Versione 0.12.0: giro foto, file calendario `.ics`, numero sull’icona, Impostazioni,
 lavori riconoscibili dall’icona.
 
 | Prova                                                                                 | Esito      | Note                                                                                            |
 | ------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| La versione 0.11.1 compare in fondo a Oggi                                            | Da provare | Chiudere e riaprire l’app                                                                       |
+| La versione 0.12.0 compare in fondo a Oggi                                            | Da provare | Chiudere e riaprire l’app                                                                       |
 | Oggi raggruppa per lavoro: icona grande, poi foto e nome delle piante                 | Da provare | Senza foto compare una foglia                                                                   |
 | Oggi → Inizia il giro: dopo Salva e avanti la fotocamera passa al lato successivo     | OK         | Fronte, retro, sinistra, destra                                                                 |
 | La conferma dello scatto riempie lo schermo: foto intera e due pulsanti grandi        | OK         | Nella 0.9.0 metà schermo restava vuota                                                          |
 | Uscendo a metà e rientrando, il giro riprende dal primo lato che manca                | OK         | Con un’attività di foto aperta                                                                  |
-| Finita una pianta, l’app mostra le istruzioni e propone di segnare fatta l’attività   | OK         | Lasciala da fare se mancano misure o dettagli                                                   |
+| Finita una pianta, l’app mostra le istruzioni e propone di segnare fatta l’attività   | OK         | Lasciala da fare se manca qualcosa                                                              |
 | Nel giro la fotocamera si riaccende a ogni scatto senza richiedere il permesso        | OK         |                                                                                                 |
 | Lavoro con due o più piante → Fatta per più piante: salvando spariscono tutte da Oggi | Da provare | Ogni pianta ha la sua voce nel Diario                                                           |
 | Con titoli diversi (rinvasi) nessuna pianta è già spuntata                            | Da provare | Quando si aprono; ogni pianta tiene le sue istruzioni                                           |
-| Aprendo un rinvaso, vaso, radici, terriccio e funghi si leggono a distanza            | Da provare | Scheda pianta → Attività → un rinvaso. Prova a telefono appoggiato                              |
+| Aprendo un rinvaso, vaso, radici, terriccio e funghi si leggono a distanza            | OK         | Scheda pianta → Attività → un rinvaso. Prova a telefono appoggiato                              |
+| Fine pianta nel giro: altezza e circonferenza si salvano, il diametro si calcola      | Da provare | Circonferenza 10 cm → diametro 31,8 mm. Poi le trovi in Misure                                  |
 | Nella scheda pianta le attività vengono per prime e le sezioni si aprono              | Da provare |                                                                                                 |
 | Le icone dei lavori si capiscono al volo                                              | Da provare | Segnare quelle poco chiare                                                                      |
 | Impostazioni (ingranaggio) apre Esporta e Importa                                     | Da provare |                                                                                                 |

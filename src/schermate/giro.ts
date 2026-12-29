@@ -1,14 +1,17 @@
 // Il giro foto: una pianta dopo l'altra, quattro lati ciascuna, tutte foto di controllo.
 import { leggiImpostazioni, type Database } from '../db/database';
-import { salvaIntervento } from '../db/diario';
+import { salvaIntervento, salvaMisura } from '../db/diario';
 import { giroFoto, LATI_GIRO, type LatoGiro, type Tappa } from '../diario/agenda';
+import { diametroMm, leggiNumero, scriviNumero } from '../diario/misure';
 import { dataLocale } from '../foto/linea';
 import { el } from '../ui/dom';
 import { messaggioSalvataggio } from '../ui/errori';
-import { LATI } from '../ui/foto';
+import { etichettato, LATI } from '../ui/foto';
 import { icona } from '../ui/icone';
+import { ErroreModulo } from '../ui/modulo';
 import { testata } from '../ui/testata';
 import { fotocamera } from './fotocamera';
+import { campoNumero, CIRCONFERENZA, numeroDi } from './misura';
 
 export async function giro(
   db: Database,
@@ -116,40 +119,81 @@ export async function giro(
     if (!daChiudere.length || !fatti.size) return vaiA(indice + 1);
 
     const errore = el('p', { className: 'avviso', hidden: true, role: 'alert' });
+    const altezza = campoNumero();
+    const circonferenza = campoNumero();
+    const diametro = el('p', { className: 'tenue', ariaLive: 'polite' });
+    circonferenza.oninput = () => {
+      const cm = leggiNumero(circonferenza.value);
+      diametro.textContent = cm ? `Diametro: ${scriviNumero(diametroMm(cm))} mm` : '';
+    };
+    // L'id nasce con la schermata: riprovando dopo un errore non nascono doppioni.
+    const misuraId = crypto.randomUUID();
+
+    async function salvaMisure(): Promise<void> {
+      const altezzaCm = numeroDi('Altezza', altezza);
+      const cm = numeroDi(CIRCONFERENZA, circonferenza);
+      if (!altezzaCm && !cm) return;
+      await salvaMisura(
+        db,
+        {
+          piantaId: pianta.id,
+          data: dataLocale(),
+          altezzaCm,
+          diametroTroncoMm: cm && diametroMm(cm),
+        },
+        misuraId,
+      );
+    }
+
+    async function segnaFatte(): Promise<void> {
+      // Tolte man mano: riprovando dopo un errore non nascono doppioni.
+      while (daChiudere.length) {
+        const a = daChiudere[0]!;
+        await salvaIntervento(
+          db,
+          {
+            id: crypto.randomUUID(),
+            piantaId: pianta.id,
+            data: dataLocale(),
+            tipo: a.tipo,
+            descrizione: a.titolo,
+            note: `Foto di controllo: ${LATI_GIRO.filter((l) => fatti.has(l))
+              .map((l) => LATI[l].toLowerCase())
+              .join(', ')}.`,
+            attivitaId: a.id,
+          },
+          [],
+        );
+        daChiudere.shift();
+      }
+    }
+
+    /** Le misure scritte si salvano comunque, anche lasciando l'attività da fare. */
+    async function prosegui(fatta: boolean): Promise<void> {
+      segna.disabled = lascia.disabled = true;
+      try {
+        await salvaMisure();
+        if (fatta) await segnaFatte();
+        if (!segnale.aborted) vaiA(indice + 1);
+      } catch (e) {
+        segna.disabled = lascia.disabled = false;
+        errore.textContent =
+          e instanceof ErroreModulo ? e.message : messaggioSalvataggio(e);
+        errore.hidden = false;
+      }
+    }
     const segna = el('button', {
       type: 'button',
       icona: 'fatto',
       textContent: 'Fatta',
-      onclick: async () => {
-        segna.disabled = true;
-        try {
-          // Tolte man mano: riprovando dopo un errore non nascono doppioni.
-          while (daChiudere.length) {
-            const a = daChiudere[0]!;
-            await salvaIntervento(
-              db,
-              {
-                id: crypto.randomUUID(),
-                piantaId: pianta.id,
-                data: dataLocale(),
-                tipo: a.tipo,
-                descrizione: a.titolo,
-                note: `Foto di controllo: ${LATI_GIRO.filter((l) => fatti.has(l))
-                  .map((l) => LATI[l].toLowerCase())
-                  .join(', ')}.`,
-                attivitaId: a.id,
-              },
-              [],
-            );
-            daChiudere.shift();
-          }
-          if (!segnale.aborted) vaiA(indice + 1);
-        } catch (e) {
-          segna.disabled = false;
-          errore.textContent = messaggioSalvataggio(e);
-          errore.hidden = false;
-        }
-      },
+      onclick: () => void prosegui(true),
+    });
+    const lascia = el('button', {
+      type: 'button',
+      className: 'secondario',
+      icona: 'avanti',
+      textContent: 'Lasciala da fare',
+      onclick: () => void prosegui(false),
     });
     void mostra(() =>
       el(
@@ -169,15 +213,13 @@ export async function giro(
             ...(a.dettagli ? [el('p', { textContent: a.dettagli })] : []),
           ),
         ),
+        el('h2', { icona: 'misura', textContent: 'Misure (facoltative)' }),
+        etichettato('Altezza (cm)', altezza),
+        etichettato(`${CIRCONFERENZA} (cm)`, circonferenza),
+        diametro,
         errore,
         segna,
-        el('button', {
-          type: 'button',
-          className: 'secondario',
-          icona: 'avanti',
-          textContent: 'Lasciala da fare',
-          onclick: () => vaiA(indice + 1),
-        }),
+        lascia,
       ),
     );
   }

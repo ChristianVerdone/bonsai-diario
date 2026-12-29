@@ -2,7 +2,14 @@
 import type { Database } from '../db/database';
 import { salvaMisura } from '../db/diario';
 import type { Misura, Pianta } from '../db/tipi';
-import { CAMPI_MISURA, leggiNumero, type CampoMisura } from '../diario/misure';
+import {
+  CAMPI_MISURA,
+  circonferenzaCm,
+  diametroMm,
+  leggiNumero,
+  scriviNumero,
+  type CampoMisura,
+} from '../diario/misure';
 import { dataLocale } from '../foto/linea';
 import { el } from '../ui/dom';
 import { etichettato, menu } from '../ui/foto';
@@ -16,6 +23,21 @@ export const SALUTE = {
   4: '4 · bene',
   5: '5 · molto bene',
 };
+
+// Testo e non "number": con la virgola italiana iOS restituirebbe un campo vuoto.
+export const campoNumero = (valore?: number) =>
+  el('input', { inputMode: 'decimal', autocomplete: 'off', value: scriviNumero(valore) });
+
+export const CIRCONFERENZA = 'Circonferenza alla base';
+
+/** Il numero scritto nel campo, o un errore che dice quale campo correggere. */
+export function numeroDi(nome: string, { value }: HTMLInputElement): number | undefined {
+  const numero = leggiNumero(value);
+  if (Number.isNaN(numero)) {
+    throw new ErroreModulo(`${nome}: scrivi un numero maggiore di zero.`);
+  }
+  return numero;
+}
 
 export async function nuovaMisura(db: Database, piantaId: string): Promise<HTMLElement> {
   const pianta = await db.get('piante', piantaId);
@@ -36,17 +58,23 @@ function moduloMisura(db: Database, pianta: Pianta, misura?: Misura): HTMLElemen
     required: true,
     value: misura?.data ?? dataLocale(),
   });
-  // Testo e non "number": con la virgola italiana iOS restituirebbe un campo vuoto.
   const campi = Object.entries(CAMPI_MISURA).map(([chiave, { nome, unita }]) => {
     const campo = chiave as CampoMisura;
-    const valore = misura?.[campo];
-    const input = el('input', {
-      inputMode: 'decimal',
-      autocomplete: 'off',
-      value: valore === undefined ? '' : String(valore).replace('.', ','),
-    });
+    const input = campoNumero(misura?.[campo]);
     return { campo, nome, input, riga: etichettato(`${nome} (${unita})`, input) };
   });
+  // Circonferenza e diametro si aggiornano a vicenda: non possono contraddirsi.
+  const diametro = campi.find((c) => c.campo === 'diametroTroncoMm')!;
+  const converti = (da: HTMLInputElement, formula: (n: number) => number) => {
+    const numero = leggiNumero(da.value);
+    return scriviNumero(numero && formula(numero));
+  };
+  const circonferenza = campoNumero();
+  circonferenza.value = converti(diametro.input, circonferenzaCm);
+  circonferenza.oninput = () =>
+    (diametro.input.value = converti(circonferenza, diametroMm));
+  diametro.input.oninput = () =>
+    (circonferenza.value = converti(diametro.input, circonferenzaCm));
   const salute = menu(SALUTE, String(misura?.salute ?? ''), 'Non valutata');
   const note = el('textarea', { rows: 3, value: misura?.note ?? '' });
   const torna = () => {
@@ -59,17 +87,19 @@ function moduloMisura(db: Database, pianta: Pianta, misura?: Misura): HTMLElemen
     titolo: misura ? 'Misura' : 'Nuova misura',
     campi: [
       etichettato('Data', data),
-      ...campi.map((c) => c.riga),
+      ...campi.flatMap((c) =>
+        c === diametro
+          ? [etichettato(`${CIRCONFERENZA} (cm)`, circonferenza), c.riga]
+          : [c.riga],
+      ),
       etichettato('Salute', salute),
       etichettato('Note', note),
     ],
     salva: async () => {
       const valori: Partial<Record<CampoMisura, number>> = {};
+      numeroDi(CIRCONFERENZA, circonferenza);
       for (const { campo, nome, input } of campi) {
-        const numero = leggiNumero(input.value);
-        if (Number.isNaN(numero)) {
-          throw new ErroreModulo(`${nome}: scrivi un numero maggiore di zero.`);
-        }
+        const numero = numeroDi(nome, input);
         if (numero !== undefined) valori[campo] = numero;
       }
       const testo = note.value.trim() || undefined;

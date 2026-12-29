@@ -17,6 +17,18 @@ export function leggiNumero(testo: string): number | undefined {
   return numero > 0 ? numero : NaN;
 }
 
+/** Per i campi: 12.5 → "12,5"; se manca o non è un numero, vuoto. */
+export const scriviNumero = (n: number | undefined) =>
+  n === undefined || Number.isNaN(n) ? '' : String(n).replace('.', ',');
+
+const unDecimale = (n: number) => Math.round(n * 10) / 10;
+
+// Si misura la circonferenza (cm, metro da sarta) e si salva solo il diametro (mm).
+export const diametroMm = (circonferenzaCm: number) =>
+  unDecimale((circonferenzaCm * 10) / Math.PI);
+export const circonferenzaCm = (diametroMm: number) =>
+  unDecimale((diametroMm * Math.PI) / 10);
+
 export type VoceMisura = {
   misura: Misura;
   variazioni: Partial<Record<CampoMisura, number>>;
